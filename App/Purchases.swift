@@ -8,7 +8,7 @@ import SwiftUI
 final class Purchases: ObservableObject {
     static let productID = "org.fitgap.app.unlimited"
     /// Downloads of the paid app before this moment count as purchased. The price changes to free on the day before.
-    static let paidUntil = Date(timeIntervalSince1970: 1_797_379_200) // 2026-12-16 00:00 UTC
+    static let paidUntil = Date(timeIntervalSince1970: 1_796_428_800) // 2026-12-05 00:00 UTC
 
     enum Status: String { case unlocked, limited }
 
