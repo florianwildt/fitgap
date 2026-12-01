@@ -15,7 +15,7 @@ final class Purchases: ObservableObject {
     @Published private(set) var status: Status?
     @Published private(set) var allowance: FreeAllowance
     @Published private(set) var restoring = false
-    var unlocked: Bool { status == .unlocked }
+    var unlocked: Bool { ownBuild || status == .unlocked }
     /// Called once the purchase is confirmed, so activities left out so far load right away.
     var onUnlock: (() -> Void)?
 
@@ -25,6 +25,11 @@ final class Purchases: ObservableObject {
     private var updates: Task<Void, Never>?
     private var updating: Task<Void, Never>?
     private static let statusKey = "purchaseStatus"
+    /// Installed from Xcode on a device (development profile): the developer's own and self-built copies stay unlimited.
+    /// App Store, TestFlight and App Review builds carry no profile. The scheme argument `-purchaseTesting YES` keeps
+    /// the limit in such a build to try the purchase.
+    private let ownBuild = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") != nil
+        && !UserDefaults.standard.bool(forKey: "purchaseTesting")
 
     init(defaults: UserDefaults = .standard, store: FreeAllowanceStore = FreeAllowanceStore(), checksAppStore: Bool = true) {
         self.defaults = defaults; self.store = store; self.checksAppStore = checksAppStore
@@ -35,7 +40,8 @@ final class Purchases: ObservableObject {
     /// Whether the free limit applies. Until the App Store has answered once, a library larger than the
     /// limit comes from the paid app and stays unlimited.
     func limits(loaded: Int) -> Bool {
-        switch status {
+        if ownBuild { return false }
+        return switch status {
         case .unlocked: false
         case .limited: true
         case nil: loaded <= FreeAllowance.limit

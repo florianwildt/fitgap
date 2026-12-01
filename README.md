@@ -97,6 +97,6 @@ Issues and pull requests are welcome. By submitting a contribution you agree tha
 
 Licensed under the [Apache License 2.0](LICENSE). The name **FITgap**, the logo and the app icon are not covered by this license and may not be used to identify modified versions or derived apps; see [NOTICE](NOTICE).
 
-The App Store version is a convenient build of this same source code, free for up to 10 activities with a one-time in-app purchase for more. You are free to build the app yourself.
+The App Store version is a convenient build of this same source code, free for up to 10 activities with a one-time in-app purchase for more. You are free to build the app yourself; builds installed from Xcode on a device are not limited. The scheme argument `-purchaseTesting YES` (off by default) keeps the limit to try the purchase.
 
 FITgap is an independent project and is not affiliated with or endorsed by Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu, Garmin or HealthFit.
