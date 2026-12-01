@@ -36,6 +36,7 @@ FITgap is a small, open-source iPhone app that downloads your **original FIT fil
 - **Files app:** Every downloaded FIT is also available under *On My iPhone › FITgap*.
 - **Large archives:** Paged syncing with resume, respect for Wahoo and Dropbox rate limits, and cancellable downloads. On iOS 26 and later, a sync or Health export you started keeps running after you leave the app, with progress in the Dynamic Island.
 - **Integrity:** Downloads are stored atomically and verified with SHA-256 before sharing.
+- **Free to try:** FITgap is free for up to 10 activities, downloaded or imported, with every feature. A one-time in-app purchase loads and imports any number. Once counted, an activity stays counted, also after its file is deleted. Customers of the former paid app keep everything without buying again.
 - **Demo mode:** Try the app without an account using three synthetic sample rides with routes, including the Apple Health export. Resetting or ending the demo removes the demo workouts from Health.
 - **Startup log:** *Accounts › Diagnostics › Share Startup Log* hands a local text file with launch timings (app version, device model, iOS version, number of activities) to the share sheet, for example to attach it to a support email. It is only written on the device and never sent automatically.
 
@@ -69,6 +70,7 @@ The iOS keychain, sync lifecycle and UI tests are part of the Xcode scheme.
 - Apple Health access is optional and requested only when you first use a Health feature (saving, statistics, workout details or “Accounts” › “Access”), once for every value FITgap writes and reads. FITgap writes workouts and reads workouts, workout routes, heart rate, respiratory rate, power, cadence, speed, distances, active energy, steps and strokes to detect duplicates, calculate the year statistics, and show and export other apps' workouts as FIT, all on the device; no Health data leaves the device through FITgap unless you share a FIT yourself.
 - Photo library access is optional. Photos are only read for display; FITgap neither copies them into its storage nor changes the library.
 - Maps are drawn with Apple MapKit. To show the map, Apple's map service receives the visible map region and the usual connection data; the route itself is drawn on the device.
+- The in-app purchase runs through the App Store; FITgap only reads the purchase status from StoreKit. The count of free activities stays in the local keychain.
 - Disconnecting removes the local session; the authorisation at the provider remains, except for Hammerhead and Dropbox, where FITgap revokes it. Downloaded files remain.
 
 See the full [Privacy Policy](https://florianwildt.github.io/fitgap/privacy/en/).
@@ -95,6 +97,6 @@ Issues and pull requests are welcome. By submitting a contribution you agree tha
 
 Licensed under the [Apache License 2.0](LICENSE). The name **FITgap**, the logo and the app icon are not covered by this license and may not be used to identify modified versions or derived apps; see [NOTICE](NOTICE).
 
-The App Store version is a convenient, paid build of this same source code. You are free to build the app yourself.
+The App Store version is a convenient build of this same source code, free for up to 10 activities with a one-time in-app purchase for more. You are free to build the app yourself.
 
 FITgap is an independent project and is not affiliated with or endorsed by Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu, Garmin or HealthFit.

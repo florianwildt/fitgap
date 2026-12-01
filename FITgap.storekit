@@ -1,0 +1,43 @@
+{
+  "identifier" : "4F6A2C1E",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : true,
+      "internalID" : "6756000001",
+      "localizations" : [
+        {
+          "description" : "Unbegrenzt Aktivitäten laden und importieren",
+          "displayName" : "FITgap Vollversion",
+          "locale" : "de"
+        },
+        {
+          "description" : "Load and import unlimited activities",
+          "displayName" : "FITgap Full Version",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "org.fitgap.app.unlimited",
+      "referenceName" : "FITgap Full Version",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "de",
+    "_storefront" : "DEU",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -36,6 +36,7 @@ struct FITgapApp: App {
                     .tag(AppTab.statistics)
             }
                 .onAppear { StartupLog.mark("first view appeared", once: true) }
+                .sheet(isPresented: $model.purchaseOffered) { PurchaseSheet(purchases: model.purchases) }
                 .task { StartupLog.measure("AppModel.start") { model.start() } }
                 .onChange(of: phase) { _, value in
                     StartupLog.mark("scene \(value)", once: value == .active)

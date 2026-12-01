@@ -28,6 +28,11 @@ final class AppModel: ObservableObject {
     @Published private(set) var healthSummarySeen = true
     /// Names of the activities being written right now, so long ones do not look like a stalled export.
     @Published private(set) var healthInProgress: [String] = []
+    /// Shows the one-time purchase once the free activities are used up.
+    @Published var purchaseOffered = false
+    let purchases: Purchases
+    /// A sync that leaves activities out offers the purchase once per app session; tapping one offers it every time.
+    private var offeredAfterSync = false
 
     func acknowledgeHealthSummary() {
         if healthSummary?.finished == true { healthSummarySeen = true }
@@ -75,7 +80,7 @@ final class AppModel: ObservableObject {
     init(library: ActivityLibrary? = nil, filesFolder: URL? = nil, credentials: CredentialStore = CredentialStore(), defaults: UserDefaults = .standard,
          wahoo: WahooProbe = WahooProbe(), zwift: ZwiftProbe = ZwiftProbe(), mywhoosh: MyWhooshProbe = MyWhooshProbe(),
          hammerhead: HammerheadProbe = HammerheadProbe(), dropbox: DropboxProbe = DropboxProbe(),
-         intervals: IntervalsProbe = IntervalsProbe()) {
+         intervals: IntervalsProbe = IntervalsProbe(), purchases: Purchases? = nil) {
         StartupLog.mark("AppModel init begins")
         defer { StartupLog.mark("AppModel init ends") }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -88,6 +93,7 @@ final class AppModel: ObservableObject {
         self.credentials = credentials; self.defaults = defaults
         self.wahoo = wahoo; self.zwift = zwift; self.mywhoosh = mywhoosh; self.hammerhead = hammerhead; self.dropbox = dropbox
         self.intervals = intervals
+        self.purchases = purchases ?? Purchases()
         healthAutoExportSince = defaults.object(forKey: healthAutoExportKey) as? Date
         let requestedDemo = defaults.bool(forKey: "demoMode")
         do {
@@ -105,6 +111,7 @@ final class AppModel: ObservableObject {
             duplicates = StartupLog.measure("find duplicates") { DuplicateGroups(activities) }
             storageReady = accountsReady
         } catch { errorMessage = Self.message(error) }
+        self.purchases.onUnlock = { [weak self] in self?.refresh() }
     }
 
     private func readConnections(clearMismatchedCooldown: Bool = false) throws {
@@ -184,6 +191,7 @@ final class AppModel: ObservableObject {
     func start() {
         guard !started else { return }
         started = true
+        purchases.start()
         StartupLog.measure("exportMissingFiles") { exportMissingFiles() }
         StartupLog.measure("refresh") { refresh() }
     }
@@ -347,6 +355,7 @@ final class AppModel: ObservableObject {
         guard !connected.isEmpty || activities.contains(where: \.needsMetrics) else { return }
         run(label: String(localized: "Aktivitäten werden abgerufen …"), resume: { [weak self] in self?.refresh() },
             continuedTitle: userInitiated ? String(localized: "FITgap-Abgleich") : nil) {
+            await self.purchases.prepare()
             try await StartupLog.measure("fill missing metrics") { try await self.fillMissingMetrics() }
             var failures: [String] = []
             for source in Source.providers where self.connected.contains(source) {
@@ -599,7 +608,7 @@ final class AppModel: ObservableObject {
             activities = ActivityLibrary.merging(remote.map(ActivityRecord.init), into: activities)
             try library.save(activities)
             let keys = pendingKeys
-            let pending = remote.filter { keys.contains($0.key) }
+            let pending = limited(remote.filter { keys.contains($0.key) }, key: \.key)
             for (offset, activity) in pending.enumerated() {
                 try Task.checkCancellation()
                 progress = String(localized: "MyWhoosh: FIT \(offset + 1) von \(pending.count)")
@@ -616,7 +625,7 @@ final class AppModel: ObservableObject {
             activities = ActivityLibrary.merging(remote.map(ActivityRecord.init), into: activities)
             try library.save(activities)
             let keys = pendingKeys
-            let pending = remote.filter { keys.contains($0.key) }
+            let pending = limited(remote.filter { keys.contains($0.key) }, key: \.key)
             for (offset, activity) in pending.enumerated() {
                 try Task.checkCancellation()
                 progress = String(localized: "Zwift: FIT \(offset + 1) von \(pending.count)")
@@ -635,7 +644,7 @@ final class AppModel: ObservableObject {
                 try await self.saveWahooPage(page, cursor: next)
             }
             if fullScan { defaults.set(Date(), forKey: fullScanKey) }
-            let pending = activities.filter { $0.source == .wahoo && [.pending, .failed].contains($0.status) }
+            let pending = limited(activities.filter { $0.source == .wahoo && [.pending, .failed].contains($0.status) }, key: \.key)
             for (offset, record) in pending.enumerated() {
                 try Task.checkCancellation()
                 progress = String(localized: "Wahoo: FIT \(offset + 1) von \(pending.count)")
@@ -663,7 +672,7 @@ final class AppModel: ObservableObject {
             activities = ActivityLibrary.merging(remote.map(ActivityRecord.init), into: activities)
             try library.save(activities)
             if fullScan { defaults.set(Date(), forKey: hammerheadScanKey) }
-            let pending = activities.filter { $0.source == .hammerhead && [.pending, .failed].contains($0.status) }
+            let pending = limited(activities.filter { $0.source == .hammerhead && [.pending, .failed].contains($0.status) }, key: \.key)
             for (offset, record) in pending.enumerated() {
                 try Task.checkCancellation()
                 progress = String(localized: "Hammerhead: FIT \(offset + 1) von \(pending.count)")
@@ -681,7 +690,7 @@ final class AppModel: ObservableObject {
                     try await self.saveDropboxPage(files, cursor: next)
                 }
             }
-            let pending = activities.filter { $0.source == .dropbox && [.pending, .failed].contains($0.status) }
+            let pending = limited(activities.filter { $0.source == .dropbox && [.pending, .failed].contains($0.status) }, key: \.key)
             for (offset, record) in pending.enumerated() {
                 try Task.checkCancellation()
                 progress = String(localized: "Dropbox: FIT \(offset + 1) von \(pending.count)")
@@ -706,7 +715,7 @@ final class AppModel: ObservableObject {
             activities = ActivityLibrary.merging(remote.map(ActivityRecord.init), into: activities)
             try library.save(activities)
             if fullScan { defaults.set(Date(), forKey: intervalsScanKey) }
-            let pending = activities.filter { $0.source == .intervals && [.pending, .failed].contains($0.status) }
+            let pending = limited(activities.filter { $0.source == .intervals && [.pending, .failed].contains($0.status) }, key: \.key)
             for (offset, record) in pending.enumerated() {
                 try Task.checkCancellation()
                 progress = String(localized: "intervals.icu: FIT \(offset + 1) von \(pending.count)")
@@ -776,6 +785,23 @@ final class AppModel: ObservableObject {
         for workout in page.workouts { wahooFiles[workout.key] = workout }
     }
 
+    /// Leaves out what a free install may no longer load and then offers the purchase.
+    private func limited<T>(_ items: [T], key: (T) -> ActivityKey) -> [T] {
+        guard let allowed = freeKeys(items.map(key)) else { return items }
+        let result = items.filter { allowed.contains(key($0)) }
+        if result.count < items.count && !offeredAfterSync { offeredAfterSync = true; purchaseOffered = true }
+        return result
+    }
+
+    /// The keys that may load now, or `nil` when the free limit does not apply.
+    private func freeKeys(_ keys: [ActivityKey]) -> Set<ActivityKey>? {
+        guard !isDemo, purchases.limits(loaded: loadedCount) else { return nil }
+        let wanted = Set(keys)
+        return purchases.allowance.admissible(activities.filter { wanted.contains($0.key) })
+    }
+
+    private var loadedCount: Int { activities.filter { $0.status == .available && $0.source != .demo }.count }
+
     private var pendingKeys: Set<ActivityKey> {
         Set(activities.filter { [.pending, .failed].contains($0.status) }.map(\.key))
     }
@@ -824,6 +850,7 @@ final class AppModel: ObservableObject {
             guard let index = activities.firstIndex(where: { $0.key == receipt.key }) else { return }
             activities[index].receipt = receipt; activities[index].status = .available
             activities[index].metrics = metrics
+            if !isDemo { purchases.use(receipt.key) }
             if !isDemo, let filesFolder, activities[index].filesName == nil,
                let exported = try? filesFolder.export(activities[index], from: library) { activities[index] = exported }
             try library.save(activities)
@@ -849,6 +876,7 @@ final class AppModel: ObservableObject {
             return
         }
         guard record.source != .demo, record.source != .imported else { return }
+        if let allowed = freeKeys([record.key]), !allowed.contains(record.key) { purchaseOffered = true; return }
         run(label: String(localized: "\(record.source.title): FIT wird geladen …"), resume: { [weak self] in self?.download(record) },
             continuedTitle: String(localized: "FITgap-Abgleich")) {
             let credentials = try await self.account(record.source)
@@ -894,18 +922,28 @@ final class AppModel: ObservableObject {
         guard !switchingMode, !urls.isEmpty else { return }
         guard !isDemo else { errorMessage = Self.message(ImportError.demo); return }
         guard storageReady else { return }
+        // A free install imports only up to its remaining slots; files already in FITgap take none.
+        let slots = purchases.limits(loaded: loadedCount) ? purchases.allowance.remaining : nil
+        guard slots != 0 else { purchaseOffered = true; return }
         let generation = libraryGeneration
         let snapshot = activities
         Task {
             let library = library
             // Reading, checksums and metrics run off the main actor; the index is merged and saved on it.
-            let results = await Task.detached(priority: .userInitiated) {
-                urls.map { url -> (name: String, result: Result<ImportResult, Error>) in
+            let (results, skipped) = await Task.detached(priority: .userInitiated) {
+                var left = slots, skipped = 0
+                var results: [(name: String, result: Result<ImportResult, Error>)] = []
+                for url in urls {
+                    if left == 0 { skipped += 1; continue }
                     let name = url.lastPathComponent
-                    return (name, Result { try library.importFIT(try Self.readImported(url), filename: name, into: snapshot) })
+                    let result = Result { try library.importFIT(try Self.readImported(url), filename: name, into: snapshot) }
+                    if case .success(.added) = result, let remaining = left { left = remaining - 1 }
+                    results.append((name, result))
                 }
+                return (results, skipped)
             }.value
             guard !isDemo, !switchingMode, generation == libraryGeneration else { return }
+            if skipped > 0 { purchaseOffered = true }
             var added: [ActivityRecord] = [], notes: [String] = []
             for (name, result) in results {
                 switch result {
@@ -920,6 +958,7 @@ final class AppModel: ObservableObject {
             if !added.isEmpty {
                 if let filesFolder { added = added.map { (try? filesFolder.export($0, from: library)) ?? $0 } }
                 activities = ActivityLibrary.merging(added, into: activities)
+                for record in added { purchases.use(record.key) }
                 do { try library.save(activities) } catch { notes.append(Self.message(error)) }
             }
             if !notes.isEmpty { errorMessage = notes.joined(separator: "\n\n") }

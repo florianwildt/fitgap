@@ -26,6 +26,7 @@ struct AccountsView: View {
                 } footer: {
                     Text("Tokens bleiben im Schlüsselbund dieses iPhones. Trennen entfernt die lokale Sitzung; die Freigabe beim Anbieter bleibt bestehen, nur bei Hammerhead und Dropbox wird sie widerrufen. Gespeicherte FITs bleiben erhalten und können einzeln gelöscht werden.")
                 }
+                Section { PurchaseRow(purchases: model.purchases) }
                 if model.healthAvailable {
                     Section {
                         Toggle("Neue Aktivitäten automatisch sichern",
