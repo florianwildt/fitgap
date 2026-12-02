@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / '.local/video'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-FPS, XFADE = 30, 0.3
+FPS, XFADE = 30, 0.4
 REC_W, REC_H = 1320, 2868
 
 FORMATS = {
@@ -25,55 +25,54 @@ FORMATS = {
 OSM = {'de': 'Routen © OpenStreetMap-Mitwirkende', 'en': 'Routes © OpenStreetMap contributors'}
 TEXT = {
     'de': {
-        'intro1': ('Viele Apps übertragen nur eine Zusammenfassung.', ''),
-        'intro2': ('FITgap schließt die Lücke.', ''),
-        'list': ('Deine Fahrten. Vollständig in Apple Health.', ''),
-        'sources': ('Alle Quellen an einem Ort', 'Original-FIT-Dateien von Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu'),
-        'import': ('Oder jede FIT-Datei importieren', 'Direkt aus der Dateien-App'),
-        'photos': ('Die ganze Route – mit deinen Fotos', 'Karte im Vollbild, Standard oder Satellit'),
-        'health': ('Komplett nach Apple Health', 'Herzfrequenz, Leistung, Trittfrequenz, Runden und Route'),
-        'dup': ('Keine doppelten Trainings', 'Liegt eine Fahrt bei mehreren Quellen, sichert FITgap sie nur einmal – mit den meisten Messreihen.'),
-        'stats': ('Dein Jahr auf einen Blick', 'Jahresziel, Vergleich zum Vorjahr und Aktivitätskalender'),
-        'stats_store': ('Dein Jahr auf einen Blick', 'Kostenlos testen – danach Einmalkauf, kein Abo'),
-        'end': ('Im App Store', 'Kostenlos testen: 10 Aktivitäten. Danach Einmalkauf, kein Abo.'),
+        'intro1': ('Oft nur eine Zusammenfassung in Apple Health', ''),
+        'intro2': ('Mit FITgap: die vollständige Fahrt', ''),
+        'list': ('Alle Fahrten an einem Ort', 'Jede Fahrt mit ihrer Strecke'),
+        'sources': ('Direkter Abruf beim Anbieter', 'Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu'),
+        'import': ('Import aus der Dateien-App', 'Für jede weitere FIT-Datei'),
+        'photos': ('Deine Fotos an der Strecke', 'Zuordnung über die Aufnahmezeit'),
+        'map': ('Vollbildkarte mit Satellitenansicht', 'Fotos per Tipp in voller Größe'),
+        'health': ('Vollständige Sicherung in Apple Health', 'Herzfrequenz, Leistung, Trittfrequenz, Runden und Route'),
+        'stats': ('Dein Jahr im Überblick', 'Jahresziel und Vorjahresvergleich'),
+        'stats_store': ('Dein Jahr im Überblick', 'Kostenloser Test, danach Einmalkauf ohne Abo'),
+        'end': ('Im App Store', 'Kostenloser Test mit 10 Aktivitäten. Danach Einmalkauf ohne Abo.'),
     },
     'en': {
-        'intro1': ('Many apps only transfer a summary.', ''),
-        'intro2': ('FITgap closes the gap.', ''),
-        'list': ('Your rides. Complete in Apple Health.', ''),
-        'sources': ('All sources in one place', 'Original FIT files from Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu'),
-        'import': ('Or import any FIT file', 'Straight from the Files app'),
-        'photos': ('The whole route – with your photos', 'Full-screen map, standard or satellite'),
-        'health': ('Complete in Apple Health', 'Heart rate, power, cadence, laps and route'),
-        'dup': ('No duplicate workouts', 'If a ride comes from several sources, FITgap saves it once – with the most data.'),
-        'stats': ('Your year at a glance', 'Yearly goal, comparison with last year and activity calendar'),
-        'stats_store': ('Your year at a glance', 'Try it free – then a one-time purchase, no subscription'),
-        'end': ('On the App Store', 'Try free: 10 activities. Then a one-time purchase, no subscription.'),
+        'intro1': ('Often just a summary in Apple Health', ''),
+        'intro2': ('With FITgap: the complete ride', ''),
+        'list': ('All your rides in one place', 'Every ride with its route'),
+        'sources': ('Direct download from your provider', 'Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu'),
+        'import': ('Import from the Files app', 'For any other FIT file'),
+        'photos': ('Your photos along the route', 'Matched by capture time'),
+        'map': ('Full-screen map with satellite view', 'Photos full size with a tap'),
+        'health': ('Complete backup in Apple Health', 'Heart rate, power, cadence, laps and route'),
+        'stats': ('Your year at a glance', 'Yearly goal and comparison with last year'),
+        'stats_store': ('Your year at a glance', 'Free trial, then a one-time purchase without subscription'),
+        'end': ('On the App Store', 'Free trial with 10 activities. Then a one-time purchase without subscription.'),
     },
 }
-MAP_SCENES = {'list', 'import', 'photos'}
+MAP_SCENES = {'list', 'import', 'photos', 'map'}
 
-# (caption, recording, [(start, end) in recording seconds], hold last frame seconds) or (still, seconds)
+# (caption, recording, [(start, end[, hold before, hold after]) in recording seconds]) or (still, seconds).
+# Holds repeat the first or last frame of a segment so viewers can read the caption and follow each step.
 SCENES = {
     'youtube': [
-        ('intro1', 2.8), ('intro2', 2.8),
-        ('list', '01-liste', [(0, 2.48), (5.31, 7.98)], 0),
-        ('sources', '02-quellen', [(0, 1.2), (2.9, 6.3)], 0),
-        ('import', '03-import', [(1.6, 2.75), (7.55, 8.1), (10.6, 11.4), (16.85, 18.2), (28.5, 29.23)], 0.9),
-        ('photos', '04-fotos', [(0, 1.6), (7.7, 9.3), (13.75, 14.6), (19.3, 20.8), (25.5, 27.2), (31.95, 33.5)], 0),
-        ('health', '05-health', [(6.2, 9.6), (18.75, 20.6)], 0),
-        ('dup', '05-health', [(21.6, 22.3), (26.6, 29.7)], 0.6),
-        ('stats', '07-statistik', [(4.0, 6.2), (11.75, 15.6), (22.15, 25.6)], 0),
-        ('end', 4.0),
+        ('intro1', 3.8), ('intro2', 3.8),
+        ('list', '01-liste', [(0, 2.48, 1.0, 0.6), (5.31, 7.98, 0, 0.6)]),
+        ('sources', '02-quellen', [(0, 1.5, 1.0, 0), (2.9, 7.4)]),
+        ('import', '03-import', [(0.8, 2.75, 0.6, 0), (7.55, 8.4), (10.6, 11.6), (16.85, 18.3), (28.5, 29.23, 0, 1.8)]),
+        ('photos', '04-fotos', [(0, 1.6, 1.0, 1.0), (7.7, 9.3, 0, 1.0)]),
+        ('map', '04-fotos', [(12.8, 14.6, 0.4, 0.4), (19.45, 20.9, 0, 0.6), (25.5, 27.2, 0, 1.5)]),
+        ('health', '05-health', [(6.0, 8.7, 0.8, 1.2), (18.75, 19.6, 0, 2.0)]),
+        ('stats', '07-statistik', [(3.6, 6.2, 0.5, 1.5), (11.75, 15.0, 0, 1.5)]),
+        ('end', 5.0),
     ],
     'appstore': [
-        ('list', '01-liste', [(0, 2.48)], 0.5),
-        ('sources', '02-quellen', [(0, 0.6), (2.9, 5.4)], 0),
-        ('import', '03-import', [(7.55, 8.0), (10.6, 11.2), (16.85, 18.2), (28.5, 29.23)], 0.5),
-        ('photos', '04-fotos', [(0, 1.5), (7.7, 9.0), (19.3, 20.6), (25.5, 27.0)], 0),
-        ('health', '05-health', [(6.6, 9.6), (18.75, 20.3)], 0),
-        ('dup', '05-health', [(26.6, 29.7)], 0.3),
-        ('stats_store', '07-statistik', [(4.0, 6.0), (11.75, 14.9)], 0.3),
+        ('list', '01-liste', [(0, 2.48, 0.8, 0.7)]),
+        ('sources', '02-quellen', [(0, 1.5, 0.6, 0), (2.9, 5.5)]),
+        ('photos', '04-fotos', [(0, 1.6, 0.6, 0.6), (7.7, 9.3, 0, 1.2)]),
+        ('health', '05-health', [(6.4, 8.7, 0.4, 0.8), (18.75, 19.6, 0, 1.6)]),
+        ('stats_store', '07-statistik', [(3.6, 6.2, 0.4, 1.2), (11.75, 14.5, 0, 1.0)]),
     ],
 }
 
@@ -101,19 +100,21 @@ def encode_args(out):
     return ['-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', str(FPS), str(out)]
 
 
-def app_clip(out, fmt, lang, caption, rec, segments, hold, build):
+def app_clip(out, fmt, lang, caption, rec, segments, build):
+    segments = [tuple(seg) + (0, 0)[len(seg) - 2:] for seg in segments]
     f = FORMATS[fmt]
     sx, vis = (f['W'] - f['sw']) // 2, f['H'] - f['sy']
-    duration = sum(e - s for s, e in segments) + hold
+    duration = sum(e - s + pre + post for s, e, pre, post in segments)
     head, sub = TEXT[lang][caption]
     cap = build / f'{fmt}-cap-{caption}.png'
     still(cap, fmt, lang, kind='caption', head=head, sub=sub, top=f['sy'] - f['b'],
           **({'note': OSM[lang]} if caption.split('_')[0] in MAP_SCENES else {}))
     # The recordings have a variable frame rate (a still screen writes no frames): make it constant before trimming.
     parts = f'[0:v]fps={FPS},split={len(segments)}' + ''.join(f'[a{i}]' for i in range(len(segments))) + ';'
-    parts += ''.join(f'[a{i}]trim={s}:{e},setpts=PTS-STARTPTS[s{i}];' for i, (s, e) in enumerate(segments))
+    parts += ''.join(f'[a{i}]trim={s}:{e},setpts=PTS-STARTPTS,tpad=start_mode=clone:start_duration={pre}:'
+                     f'stop_mode=clone:stop_duration={post}[s{i}];' for i, (s, e, pre, post) in enumerate(segments))
     chain = (parts + ''.join(f'[s{i}]' for i in range(len(segments))) + f'concat=n={len(segments)}:v=1:a=0,'
-             f'tpad=stop_mode=clone:stop_duration={hold},scale={f["sw"]}:-2,crop={f["sw"]}:{vis}:0:0,format=rgba[scr];'
+             f'scale={f["sw"]}:-2,crop={f["sw"]}:{vis}:0:0,format=rgba[scr];'
              f'[2:v]crop={f["sw"]}:{vis}:{sx}:{f["sy"]},format=gray[m];[scr][m]alphamerge[sa];'
              f'[1:v][sa]overlay={sx}:{f["sy"]}[v1];[v1][3:v]overlay,format=yuv420p[v]')
     loop = lambda p: ['-loop', '1', '-t', f'{duration:.3f}', '-i', str(p)]

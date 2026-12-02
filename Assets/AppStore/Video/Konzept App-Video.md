@@ -8,7 +8,7 @@ In unter einer Minute verstehen, was FITgap macht und warum es besser ist als ei
 
 > **Deine Fahrten von Wahoo, Zwift & Co. – vollständig in Apple Health. Ohne Duplikate.**
 
-Hauptargumente in dieser Reihenfolge (wie die Store-Texte): vollständiger Export nach Apple Health → keine doppelten Trainings → viele Quellen → Details mit Karte → Jahresstatistik → kostenlos testen, Einmalkauf.
+Hauptargumente in dieser Reihenfolge (wie die Store-Texte): vollständiger Export nach Apple Health → viele Quellen → Details mit Karte → Jahresstatistik → kostenlos testen, Einmalkauf.
 
 ## Formate
 
@@ -16,8 +16,8 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 
 | Ausgabe | Länge | Format | Besonderheiten |
 |---|---|---|---|
-| **YouTube Short** | ca. 50 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
-| **App-Store-Vorschau** | 28–30 s (Apple-Grenze: 15–30 s) | 886 × 1920, 30 fps | nur App-Aufnahmen mit Texteinblendungen (Review-Richtlinie 2.3.4), kein gezeichneter Einstieg, keine Endkarte, keine Hände/Geräte |
+| **YouTube Short** | ca. 60–65 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
+| **App-Store-Vorschau** | ca. 27 s (Apple-Grenze: 15–30 s) | 886 × 1920, 30 fps | nur App-Aufnahmen mit Texteinblendungen (Review-Richtlinie 2.3.4), kein gezeichneter Einstieg, keine Endkarte, keine Hände/Geräte |
 | **YouTube 16:9** (optional) | wie Short | 1920 × 1080 | Hochformat-Aufnahme mittig, Texte links/rechts auf dem blauen Marken-Verlauf |
 
 - Je Sprache eine Fassung: Deutsch und Englisch (App-Oberfläche und Texteinblendungen in derselben Sprache).
@@ -25,31 +25,33 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 - iPhone Duo: eigene Vorschau als Phase 2 (aufgeklappt, Liste und Details nebeneinander). Zulässige Videogröße für den Duo-Slot vorher im Upload-Dialog von App Store Connect ablesen.
 - Vorschaubild (Poster Frame) der App-Store-Fassung: Aktivitätsdetails mit farbiger Routenkarte.
 
-## Storyboard – Langfassung (ca. 50 s, nur YouTube)
+## Storyboard – Langfassung (ca. 63 s, nur YouTube)
 
 Szenenfolge und Abschnitte der Aufnahmen stehen in [`scripts/video/cut.py`](../../../scripts/video/cut.py) (`SCENES`, `TEXT`).
 
 | Zeit | Bild | Texteinblendung DE | Texteinblendung EN |
 |---|---|---|---|
-| 0–5 s | **Gezeichnet:** Anbieter links, Apple Health rechts, dazwischen nur eine gestrichelte „Zusammenfassung“; dann schließt eine FIT-Datei die Lücke, Messreihen fließen hinüber | Viele Apps übertragen nur eine Zusammenfassung. / FITgap schließt die Lücke. | Many apps only transfer a summary. / FITgap closes the gap. |
-| 5–10 s | Liste mit Routenvorschauen, scrollend | Deine Fahrten. Vollständig in Apple Health. | Your rides. Complete in Apple Health. |
-| 10–14 s | Filter › Datenquelle: Zwift, Wahoo, Hammerhead, Dropbox, intervals.icu | Alle Quellen an einem Ort | All sources in one place |
-| 14–19 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint oben in der Liste | Oder jede FIT-Datei importieren | Or import any FIT file |
-| 19–27 s | Stelvio-Details mit Fotos, Karte im Vollbild mit Foto-Vorschauen, Satellit, Foto öffnen | Die ganze Route – mit deinen Fotos | The whole route – with your photos |
-| 27–32 s | Kennzahlen scrollen, „In Health sichern“ → gesichert | Komplett nach Apple Health | Complete in Apple Health |
-| 32–35 s | „Weitere Quellen“: dieselbe Fahrt auch von Dropbox | Keine doppelten Trainings | No duplicate workouts |
-| 35–44 s | Statistik › Radfahren: Ziel erreicht, Jahresverlauf gegen Vorjahr, Monate, Aktivitätskalender | Dein Jahr auf einen Blick | Your year at a glance |
-| 44–50 s | Endkarte: Logo, „Im App Store“, Routen-Hinweis OpenStreetMap | Kostenlos testen: 10 Aktivitäten. Danach Einmalkauf, kein Abo. | Try free: 10 activities. Then a one-time purchase, no subscription. |
+| 0–7 s | **Gezeichnet:** Anbieter links, Apple Health rechts, dazwischen nur eine gestrichelte „Zusammenfassung“; dann schließt eine FIT-Datei die Lücke, Messreihen fließen hinüber | Oft nur eine Zusammenfassung in Apple Health / Mit FITgap: die vollständige Fahrt | Often just a summary in Apple Health / With FITgap: the complete ride |
+| 7–14 s | Liste mit Routenvorschauen, scrollend | Alle Fahrten an einem Ort – Jede Fahrt mit ihrer Strecke | All your rides in one place – Every ride with its route |
+| 14–20 s | Filter › Datenquelle: Zwift, Wahoo, Hammerhead, Dropbox, intervals.icu | Direkter Abruf beim Anbieter – Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu | Direct download from your provider – Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu |
+| 20–28 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint oben in der Liste | Import aus der Dateien-App – Für jede weitere FIT-Datei | Import from the Files app – For any other FIT file |
+| 28–34 s | Stelvio-Details mit Fotos, Karte im Vollbild mit Foto-Vorschauen | Deine Fotos an der Strecke – Zuordnung über die Aufnahmezeit | Your photos along the route – Matched by capture time |
+| 34–42 s | Kartentyp Satellit, Foto öffnen | Vollbildkarte mit Satellitenansicht – Fotos per Tipp in voller Größe | Full-screen map with satellite view – Photos full size with a tap |
+| 42–49 s | Kennzahlen scrollen, „In Health sichern“ → gesichert | Vollständige Sicherung in Apple Health – Herzfrequenz, Leistung, Trittfrequenz, Runden und Route | Complete backup in Apple Health – Heart rate, power, cadence, laps and route |
+| 49–58 s | Statistik › Radfahren: Ziel erreicht, Jahresverlauf gegen Vorjahr | Dein Jahr im Überblick – Jahresziel und Vorjahresvergleich | Your year at a glance – Yearly goal and comparison with last year |
+| 58–63 s | Endkarte: Logo, „Im App Store“, Routen-Hinweis OpenStreetMap | Kostenloser Test mit 10 Aktivitäten. Danach Einmalkauf ohne Abo. | Free trial with 10 activities. Then a one-time purchase without subscription. |
+
+Texteinblendungen im Nominalstil (Schlagzeile und Unterzeile ohne Verben). Jede Szene hält Anfang und Ende lang genug, um die Einblendung zu lesen.
 
 Der gezeichnete Einstieg erklärt den Namen: die Lücke zwischen Anbieter und Apple Health. Er verwendet eigene schlichte Formen im Markenstil (blauer Verlauf, Farben der Routenkarte für die Messreihen), keine Apple- oder Anbieterlogos und keine nachgezeichnete App-Oberfläche. Die Kurzaussage „nur eine Zusammenfassung“ beschreibt andere Apps allgemein, ohne einen Anbieter zu nennen.
 
 ## Storyboard – App-Store-Fassung (ca. 27 s)
 
-Dieselben Szenen gekürzt, ohne Einstieg und Endkarte; die letzte Einblendung lautet „Dein Jahr auf einen Blick – Kostenlos testen, danach Einmalkauf, kein Abo“.
+Liste, Datenquellen, Fotos, Apple Health und Statistik gekürzt, ohne Einstieg, Import, Satellitenkarte und Endkarte; die letzte Einblendung lautet „Dein Jahr im Überblick – Kostenloser Test, danach Einmalkauf ohne Abo“.
 
 ## Gestaltung
 
-- Texte im Stil der vorhandenen Vorschaubilder: blauer Marken-Verlauf, Schrift und Farben aus [`preview-source.html`](../../Brand/preview-source.html); Einblendung oben, App-Aufnahme darunter, ruhige Überblendungen (0,3 s), kein Zoom-Gewackel.
+- Texte im Stil der vorhandenen Vorschaubilder: blauer Marken-Verlauf, Schrift und Farben aus [`preview-source.html`](../../Brand/preview-source.html); Einblendung oben, App-Aufnahme darunter, ruhige Überblendungen (0,4 s), kein Zoom-Gewackel.
 - Hell-Modus als Standard; eine kurze Dunkel-Szene ist möglich, aber nicht nötig.
 - Anbieternamen nur als Text wie in der App, keine fremden Logos.
 - Musik: ruhiger, lizenzfreier Track, der ausdrücklich für App Store **und** YouTube genutzt werden darf (z. B. Soundtracks aus iMovie/GarageBand, kostenlos). Lautstärke so, dass das Video auch ohne Ton funktioniert.
