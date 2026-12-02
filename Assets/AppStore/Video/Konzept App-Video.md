@@ -66,6 +66,12 @@ Alle Schritte sind Skripte in [`scripts/video/`](../../../scripts/video/); Zwisc
 5. **Ablage** der fertigen Videos im Release-Ordner der Version, mit der sie hochgeladen werden: `Releases/<Version>/Video/`.
 6. Upload nach App Store Connect und YouTube durch dich.
 
+## Offene Punkte
+
+- **Statistik-Scroll am Ende der YouTube-Fassung glätten** (zurückgestellt, bis wieder mehr Nutzungskontingent für Claude da ist): Der Übergang zu den Bestwerten ruckelt, stoppt kurz und federt hoch und runter. Ursachen: harter Schnitt von `07-statistik` (bis 25,0 s) auf die Fortsetzung `07b-bestwerte`, Nachfedern am Seitenende in `07b`, danach der Kameraschwenk. Lösung: Statistik in einer Aufnahme mit einem durchgehenden, langsamen Scroll bis zu den Bestwerten neu aufnehmen, vor dem Seitenende anhalten (kein Nachfedern), in `SCENES` ohne Schnitt übernehmen und den Schwenk nur bei Bedarf weich anschließen.
+- Musik auswählen (Tonspur ist noch stumm).
+- Englische Fassung nach Freigabe der deutschen aufnehmen und schneiden.
+
 ## Kosten
 
 Keine, wenn Musik aus iMovie/GarageBand oder der YouTube-Audio-Mediathek (Lizenz für App Store prüfen) und `ffmpeg` genutzt werden. Kostenpflichtig wären nur Kaufmusik, ein Sprecher oder Schnittsoftware wie Final Cut Pro – alles nicht nötig.
