@@ -16,7 +16,7 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 
 | Ausgabe | Länge | Format | Besonderheiten |
 |---|---|---|---|
-| **YouTube Short** | ca. 64 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
+| **YouTube Short** | ca. 62 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
 | **App-Store-Vorschau** | ca. 27 s (Apple-Grenze: 15–30 s) | 886 × 1920, 30 fps | nur App-Aufnahmen mit Texteinblendungen (Review-Richtlinie 2.3.4), kein gezeichneter Einstieg, keine Endkarte, keine Hände/Geräte |
 | **YouTube 16:9** (optional) | wie Short | 1920 × 1080 | Hochformat-Aufnahme mittig, Texte links/rechts auf dem blauen Marken-Verlauf |
 
@@ -25,7 +25,7 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 - iPhone Duo: eigene Vorschau als Phase 2 (aufgeklappt, Liste und Details nebeneinander). Zulässige Videogröße für den Duo-Slot vorher im Upload-Dialog von App Store Connect ablesen.
 - Vorschaubild (Poster Frame) der App-Store-Fassung: Aktivitätsdetails mit farbiger Routenkarte.
 
-## Storyboard – Langfassung (ca. 64 s, nur YouTube)
+## Storyboard – Langfassung (ca. 62 s, nur YouTube)
 
 Szenenfolge und Abschnitte der Aufnahmen stehen in [`scripts/video/cut.py`](../../../scripts/video/cut.py) (`SCENES`, `TEXT`).
 
@@ -37,8 +37,8 @@ Szenenfolge und Abschnitte der Aufnahmen stehen in [`scripts/video/cut.py`](../.
 | 18–24 s | Stelvio-Details mit Fotos, Karte im Vollbild mit Foto-Vorschauen | Fotos von unterwegs direkt auf der Strecke – Automatische Zuordnung anhand der Aufnahmezeit | Photos from the road, right on the route – Matched automatically by capture time |
 | 24–35 s | Kartentyp Satellit, Foto öffnen, zum nächsten Foto blättern | Vollbildkarte mit Satellitenansicht – Fotos per Tipp in voller Größe | Full-screen map with satellite view – Photos full size with a tap |
 | 35–40 s | Kennzahlen scrollen, „In Health sichern“ → gesichert | Vollständige Sicherung in Apple Health – Herzfrequenz, Leistung, Trittfrequenz, Runden und Route | Complete backup in Apple Health – Heart rate, power, cadence, laps and route |
-| 40–59 s | Statistik › Radfahren: Ziel erreicht, Jahresverlauf gegen Vorjahr, Monate, Aktivitätskalender, alle Bestwerte (Bildausschnitt fährt zum unteren Bildschirmrand) | Dein Jahr im Überblick – Jahresziel, Vorjahresvergleich, Aktivitätskalender und Bestwerte | Your year at a glance – Yearly goal, comparison with last year, activity calendar and records |
-| 59–64 s | Endkarte: Logo, „Im App Store“, Routen-Hinweis OpenStreetMap | Kostenloser Test mit 10 Aktivitäten. Danach Einmalkauf ohne Abo. | Free trial with 10 activities. Then a one-time purchase without subscription. |
+| 40–57 s | Statistik › Radfahren in einer Aufnahme: Ziel erreicht, Jahresverlauf gegen Vorjahr, Monate, Aktivitätskalender, alle Bestwerte (Scroll stoppt vor dem Seitenende, dann fährt der Bildausschnitt zum unteren Bildschirmrand) | Dein Jahr im Überblick – Jahresziel, Vorjahresvergleich, Aktivitätskalender und Bestwerte | Your year at a glance – Yearly goal, comparison with last year, activity calendar and records |
+| 57–62 s | Endkarte: Logo, „Im App Store“, Routen-Hinweis OpenStreetMap | Kostenloser Test mit 10 Aktivitäten. Danach Einmalkauf ohne Abo. | Free trial with 10 activities. Then a one-time purchase without subscription. |
 
 Nach dem Intro gleicher Ablauf wie die App-Store-Fassung, mit mehr Zeit für Fotos und Statistik. Texteinblendungen im Nominalstil (Schlagzeile und Unterzeile ohne Verben). Jede Szene hält Anfang und Ende lang genug, um die Einblendung zu lesen.
 
@@ -68,7 +68,6 @@ Alle Schritte sind Skripte in [`scripts/video/`](../../../scripts/video/); Zwisc
 
 ## Offene Punkte
 
-- **Statistik-Scroll am Ende der YouTube-Fassung glätten** (zurückgestellt, bis wieder mehr Nutzungskontingent für Claude da ist): Der Übergang zu den Bestwerten ruckelt, stoppt kurz und federt hoch und runter. Ursachen: harter Schnitt von `07-statistik` (bis 25,0 s) auf die Fortsetzung `07b-bestwerte`, Nachfedern am Seitenende in `07b`, danach der Kameraschwenk. Lösung: Statistik in einer Aufnahme mit einem durchgehenden, langsamen Scroll bis zu den Bestwerten neu aufnehmen, vor dem Seitenende anhalten (kein Nachfedern), in `SCENES` ohne Schnitt übernehmen und den Schwenk nur bei Bedarf weich anschließen.
 - Musik auswählen (Tonspur ist noch stumm).
 - Englische Fassung nach Freigabe der deutschen aufnehmen und schneiden.
 

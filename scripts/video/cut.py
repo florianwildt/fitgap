@@ -9,6 +9,7 @@ new take, read them again from the recording (e.g. ffmpeg freezedetect) and upda
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -66,8 +67,8 @@ SCENES = {
         ('photos', '04-fotos', [(0, 1.6, 1.0, 1.0), (7.7, 9.3, 0, 1.2)]),
         ('map', '04-fotos', [(12.8, 14.6, 0.4, 0.4), (19.45, 20.9, 0, 0.8), (25.5, 27.2, 0, 1.2), (31.95, 33.5, 0, 1.5)]),
         ('health', '05-health', [(6.4, 8.7, 0.4, 0.8), (18.75, 19.6, 0, 1.6)]),
-        ('stats', '07-statistik', [(3.6, 6.2, 0.5, 1.5), (11.75, 15.0, 0, 1.2), (22.15, 25.0, 0, 1.0),
-                                   ('07b-bestwerte', 0, 3.1, 0, 2.8)], {'pan': (15.6, 1.2)}),
+        ('stats', '07-statistik-v2', [(6.2, 6.95, 0.8, 1.5), (13.93, 17.67, 0, 1.5), (24.03, 28.13, 0, 4.2)],
+         {'pan': (13.4, 1.2)}),
         ('end', 5.0),
     ],
     'appstore': [
@@ -90,9 +91,17 @@ def still(out, fmt, lang, **params):
     query = urlencode(dict(w=f['W'], h=f['H'], lang=lang, sx=(f['W'] - f['sw']) // 2, sy=f['sy'], sw=f['sw'], b=f['b'],
                            **params))
     url = (ROOT / 'scripts/video/overlay.html').as_uri() + '?' + query
-    run([CHROME, '--headless', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000',
-         '--allow-file-access-from-files', f'--window-size={f["W"]},{f["H"]}', '--virtual-time-budget=2000',
-         f'--screenshot={out}', url], quiet=True)
+    # Parallel headless Chrome instances need their own profile; retry the rare failed start.
+    for attempt in range(3):
+        try:
+            with tempfile.TemporaryDirectory() as profile:
+                run([CHROME, '--headless', f'--user-data-dir={profile}', '--hide-scrollbars', '--force-device-scale-factor=1',
+                     '--default-background-color=00000000', '--allow-file-access-from-files', f'--window-size={f["W"]},{f["H"]}', '--virtual-time-budget=2000',
+                     f'--screenshot={out}', url], quiet=True)
+            break
+        except subprocess.CalledProcessError:
+            if attempt == 2:
+                raise
     # Headless Chrome may render a few pixels short; pad to the exact size.
     run(['ffmpeg', '-v', 'error', '-y', '-i', str(out), '-vf', f'pad={f["W"]}:{f["H"]}:0:0:color=0x00000000,format=rgba',
          str(out) + '.png'])
