@@ -16,8 +16,8 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 
 | Ausgabe | Länge | Format | Besonderheiten |
 |---|---|---|---|
-| **YouTube Short** | ca. 55 s | 1080 × 1920, 9:16 | Musik, Endkarte mit Logo und „Im App Store“ |
-| **App-Store-Vorschau** | 28–30 s (Apple-Grenze: 15–30 s) | 886 × 1920, 30 fps | nur App-Aufnahmen mit Texteinblendungen, keine Endkarte, kein Logo-Intro, keine Hände/Geräte |
+| **YouTube Short** | ca. 56 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
+| **App-Store-Vorschau** | 28–30 s (Apple-Grenze: 15–30 s) | 886 × 1920, 30 fps | nur App-Aufnahmen mit Texteinblendungen (Review-Richtlinie 2.3.4), kein gezeichneter Einstieg, keine Endkarte, keine Hände/Geräte |
 | **YouTube 16:9** (optional) | wie Short | 1920 × 1080 | Hochformat-Aufnahme mittig, Texte links/rechts auf dem blauen Marken-Verlauf |
 
 - Je Sprache eine Fassung: Deutsch und Englisch (App-Oberfläche und Texteinblendungen in derselben Sprache).
@@ -25,18 +25,22 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 - iPhone Duo: eigene Vorschau als Phase 2 (aufgeklappt, Liste und Details nebeneinander). Zulässige Videogröße für den Duo-Slot vorher im Upload-Dialog von App Store Connect ablesen.
 - Vorschaubild (Poster Frame) der App-Store-Fassung: Aktivitätsdetails mit farbiger Routenkarte.
 
-## Storyboard – Langfassung (ca. 55 s)
+## Storyboard – Langfassung (ca. 56 s, nur YouTube)
 
-| Zeit | Bild (echte App-Aufnahme) | Texteinblendung DE | Texteinblendung EN |
+| Zeit | Bild | Texteinblendung DE | Texteinblendung EN |
 |---|---|---|---|
-| 0–4 s | Liste mit Routenvorschauen, sanft scrollend | **Deine Fahrten. Vollständig in Apple Health.** | **Your rides. Complete in Apple Health.** |
-| 4–11 s | „Konten“: Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu; zurück zur Liste, Herunterziehen, neue Aktivitäten erscheinen | Original-FIT-Dateien von Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox und intervals.icu | Original FIT files from Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox and intervals.icu |
-| 11–16 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint in der Liste | Oder jede FIT-Datei importieren | Or import any FIT file |
-| 16–25 s | Details: farbige Routenkarte, Kennzahlen scrollen, Karte im Vollbild, Fotos an der Route | Jede Kennzahl, jede Runde, die ganze Route | Every metric, every lap, the whole route |
-| 25–33 s | „Export nach Apple Health“ antippen, Status wechselt auf gesichert | Herzfrequenz, Leistung, Trittfrequenz – als komplette Zeitreihe | Heart rate, power, cadence – the full time series |
-| 33–40 s | Aktivität, die bereits in Health liegt: wird übersprungen; Details listen die weiteren Kopien | Keine doppelten Trainings | No duplicate workouts |
+| 0–2,5 s | **Gezeichnet:** Anbieternamen (Wahoo, Zwift …) links, „Apple Health“ rechts; dazwischen kommt nur ein schmaler Streifen „Zusammenfassung“ an, eine Lücke bleibt | Viele Apps übertragen nur eine Zusammenfassung. | Many apps only transfer a summary. |
+| 2,5–5 s | **Gezeichnet:** Eine FIT-Datei schließt die Lücke, Messreihen (Herzfrequenz, Leistung, Route) fließen vollständig hinüber; Übergang in die App-Aufnahme | FITgap schließt die Lücke. | FITgap closes the gap. |
+| 5–9 s | Liste mit Routenvorschauen, sanft scrollend | **Deine Fahrten. Vollständig in Apple Health.** | **Your rides. Complete in Apple Health.** |
+| 9–15 s | „Konten“: Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu; zurück zur Liste, Herunterziehen, neue Aktivitäten erscheinen | Original-FIT-Dateien von Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox und intervals.icu | Original FIT files from Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox and intervals.icu |
+| 15–19 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint in der Liste | Oder jede FIT-Datei importieren | Or import any FIT file |
+| 19–27 s | Details: farbige Routenkarte, Kennzahlen scrollen, Karte im Vollbild, Fotos an der Route | Jede Kennzahl, jede Runde, die ganze Route | Every metric, every lap, the whole route |
+| 27–34 s | „Export nach Apple Health“ antippen, Status wechselt auf gesichert | Herzfrequenz, Leistung, Trittfrequenz – als komplette Zeitreihe | Heart rate, power, cadence – the full time series |
+| 34–40 s | Aktivität, die bereits in Health liegt: wird übersprungen; Details listen die weiteren Kopien | Keine doppelten Trainings | No duplicate workouts |
 | 40–49 s | Tab „Statistik“: animierte Jahreskurve, Jahresziel mit Prognose, Aktivitätskalender | Dein Jahr auf einen Blick | Your year at a glance |
-| 49–55 s | Endkarte (nur YouTube): Logo, App-Store-Badge | Kostenlos testen: 10 Aktivitäten. Danach Einmalkauf, kein Abo. | Try free: 10 activities. Then a one-time purchase, no subscription. |
+| 49–56 s | Endkarte: Logo, App-Store-Badge | Kostenlos testen: 10 Aktivitäten. Danach Einmalkauf, kein Abo. | Try free: 10 activities. Then a one-time purchase, no subscription. |
+
+Der gezeichnete Einstieg erklärt den Namen: die Lücke zwischen Anbieter und Apple Health. Er verwendet eigene schlichte Formen im Markenstil (blauer Verlauf, Farben der Routenkarte für die Messreihen), keine Apple- oder Anbieterlogos und keine nachgezeichnete App-Oberfläche. Die Kurzaussage „nur eine Zusammenfassung“ beschreibt andere Apps allgemein, ohne einen Anbieter zu nennen.
 
 ## Storyboard – App-Store-Fassung (≤ 30 s)
 
@@ -59,7 +63,7 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 ## Aufnahme und Produktion
 
 1. **Aufnahme** im iOS-Simulator (iPhone 17 Pro, Standardschriftgröße, Statusleiste 9:41 mit vollem Akku per `xcrun simctl status_bar`) mit `xcrun simctl io … recordVideo`, je Szene ein Clip, Deutsch und Englisch getrennt.
-2. **Texteinblendungen** als HTML-Vorlage (aus `preview-source.html` abgeleitet), gerendert mit headless Chrome wie bei den Vorschaubildern.
+2. **Texteinblendungen und gezeichneter Einstieg** als HTML/CSS-Vorlage (aus `preview-source.html` abgeleitet), mit headless Chrome Bild für Bild gerendert wie bei den Vorschaubildern.
 3. **Schnitt** reproduzierbar per Skript mit `ffmpeg` (kostenlos, per Homebrew; derzeit nicht installiert). Ergebnis: alle Fassungen aus denselben Clips, erneut erzeugbar bei Oberflächenänderungen.
 4. **Ablage** der fertigen Videos im Release-Ordner der Version, mit der sie hochgeladen werden: `Releases/<Version>/Video/`.
 5. Upload nach App Store Connect und YouTube durch dich.
