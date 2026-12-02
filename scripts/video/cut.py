@@ -25,8 +25,8 @@ FORMATS = {
 OSM = {'de': 'Routen © OpenStreetMap-Mitwirkende', 'en': 'Routes © OpenStreetMap contributors'}
 TEXT = {
     'de': {
-        'intro1': ('Oft nur eine Zusammenfassung in Apple Health', ''),
-        'intro2': ('Mit FITgap: die vollständige Fahrt', ''),
+        'intro1': ('Lückenhafte Übertragung nach Apple Health', ''),
+        'intro2': ('Lückenlose Übertragung mit FITgap', ''),
         'list': ('Alle Fahrten an einem Ort', 'Jede Fahrt mit ihrer Strecke'),
         'sources': ('Direkter Abruf beim Anbieter', 'Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu'),
         'import': ('Import aus der Dateien-App', 'Für jede weitere FIT-Datei'),
@@ -38,8 +38,8 @@ TEXT = {
         'end': ('Im App Store', 'Kostenloser Test mit 10 Aktivitäten. Danach Einmalkauf ohne Abo.'),
     },
     'en': {
-        'intro1': ('Often just a summary in Apple Health', ''),
-        'intro2': ('With FITgap: the complete ride', ''),
+        'intro1': ('Incomplete transfer to Apple Health', ''),
+        'intro2': ('Complete transfer with FITgap', ''),
         'list': ('All your rides in one place', 'Every ride with its route'),
         'sources': ('Direct download from your provider', 'Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu'),
         'import': ('Import from the Files app', 'For any other FIT file'),

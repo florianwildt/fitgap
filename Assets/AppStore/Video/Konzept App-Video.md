@@ -31,7 +31,7 @@ Szenenfolge und Abschnitte der Aufnahmen stehen in [`scripts/video/cut.py`](../.
 
 | Zeit | Bild | Texteinblendung DE | Texteinblendung EN |
 |---|---|---|---|
-| 0–7 s | **Gezeichnet:** Anbieter links, Apple Health rechts, dazwischen nur eine gestrichelte „Zusammenfassung“; dann schließt eine FIT-Datei die Lücke, Messreihen fließen hinüber | Oft nur eine Zusammenfassung in Apple Health / Mit FITgap: die vollständige Fahrt | Often just a summary in Apple Health / With FITgap: the complete ride |
+| 0–7 s | **Gezeichnet:** Anbieter links, Apple Health rechts, dazwischen nur eine gestrichelte „Zusammenfassung“; dann schließt eine FIT-Datei die Lücke, Messreihen fließen hinüber | Lückenhafte Übertragung nach Apple Health / Lückenlose Übertragung mit FITgap | Incomplete transfer to Apple Health / Complete transfer with FITgap |
 | 7–14 s | Liste mit Routenvorschauen, scrollend | Alle Fahrten an einem Ort – Jede Fahrt mit ihrer Strecke | All your rides in one place – Every ride with its route |
 | 14–20 s | Filter › Datenquelle: Zwift, Wahoo, Hammerhead, Dropbox, intervals.icu | Direkter Abruf beim Anbieter – Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu | Direct download from your provider – Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu |
 | 20–28 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint oben in der Liste | Import aus der Dateien-App – Für jede weitere FIT-Datei | Import from the Files app – For any other FIT file |
