@@ -16,7 +16,7 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 
 | Ausgabe | Länge | Format | Besonderheiten |
 |---|---|---|---|
-| **YouTube Short** | ca. 56 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
+| **YouTube Short** | ca. 50 s | 1080 × 1920, 9:16 | gezeichneter Einstieg, Musik, Endkarte mit Logo und „Im App Store“ |
 | **App-Store-Vorschau** | 28–30 s (Apple-Grenze: 15–30 s) | 886 × 1920, 30 fps | nur App-Aufnahmen mit Texteinblendungen (Review-Richtlinie 2.3.4), kein gezeichneter Einstieg, keine Endkarte, keine Hände/Geräte |
 | **YouTube 16:9** (optional) | wie Short | 1920 × 1080 | Hochformat-Aufnahme mittig, Texte links/rechts auf dem blauen Marken-Verlauf |
 
@@ -25,33 +25,27 @@ Ein Hochformat-Master, daraus drei Ausgaben:
 - iPhone Duo: eigene Vorschau als Phase 2 (aufgeklappt, Liste und Details nebeneinander). Zulässige Videogröße für den Duo-Slot vorher im Upload-Dialog von App Store Connect ablesen.
 - Vorschaubild (Poster Frame) der App-Store-Fassung: Aktivitätsdetails mit farbiger Routenkarte.
 
-## Storyboard – Langfassung (ca. 56 s, nur YouTube)
+## Storyboard – Langfassung (ca. 50 s, nur YouTube)
+
+Szenenfolge und Abschnitte der Aufnahmen stehen in [`scripts/video/cut.py`](../../../scripts/video/cut.py) (`SCENES`, `TEXT`).
 
 | Zeit | Bild | Texteinblendung DE | Texteinblendung EN |
 |---|---|---|---|
-| 0–2,5 s | **Gezeichnet:** Anbieternamen (Wahoo, Zwift …) links, „Apple Health“ rechts; dazwischen kommt nur ein schmaler Streifen „Zusammenfassung“ an, eine Lücke bleibt | Viele Apps übertragen nur eine Zusammenfassung. | Many apps only transfer a summary. |
-| 2,5–5 s | **Gezeichnet:** Eine FIT-Datei schließt die Lücke, Messreihen (Herzfrequenz, Leistung, Route) fließen vollständig hinüber; Übergang in die App-Aufnahme | FITgap schließt die Lücke. | FITgap closes the gap. |
-| 5–9 s | Liste mit Routenvorschauen, sanft scrollend | **Deine Fahrten. Vollständig in Apple Health.** | **Your rides. Complete in Apple Health.** |
-| 9–15 s | „Konten“: Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu; zurück zur Liste, Herunterziehen, neue Aktivitäten erscheinen | Original-FIT-Dateien von Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox und intervals.icu | Original FIT files from Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox and intervals.icu |
-| 15–19 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint in der Liste | Oder jede FIT-Datei importieren | Or import any FIT file |
-| 19–27 s | Details: farbige Routenkarte, Kennzahlen scrollen, Karte im Vollbild, Fotos an der Route | Jede Kennzahl, jede Runde, die ganze Route | Every metric, every lap, the whole route |
-| 27–34 s | „Export nach Apple Health“ antippen, Status wechselt auf gesichert | Herzfrequenz, Leistung, Trittfrequenz – als komplette Zeitreihe | Heart rate, power, cadence – the full time series |
-| 34–40 s | Aktivität, die bereits in Health liegt: wird übersprungen; Details listen die weiteren Kopien | Keine doppelten Trainings | No duplicate workouts |
-| 40–49 s | Tab „Statistik“: animierte Jahreskurve, Jahresziel mit Prognose, Aktivitätskalender | Dein Jahr auf einen Blick | Your year at a glance |
-| 49–56 s | Endkarte: Logo, App-Store-Badge | Kostenlos testen: 10 Aktivitäten. Danach Einmalkauf, kein Abo. | Try free: 10 activities. Then a one-time purchase, no subscription. |
+| 0–5 s | **Gezeichnet:** Anbieter links, Apple Health rechts, dazwischen nur eine gestrichelte „Zusammenfassung“; dann schließt eine FIT-Datei die Lücke, Messreihen fließen hinüber | Viele Apps übertragen nur eine Zusammenfassung. / FITgap schließt die Lücke. | Many apps only transfer a summary. / FITgap closes the gap. |
+| 5–10 s | Liste mit Routenvorschauen, scrollend | Deine Fahrten. Vollständig in Apple Health. | Your rides. Complete in Apple Health. |
+| 10–14 s | Filter › Datenquelle: Zwift, Wahoo, Hammerhead, Dropbox, intervals.icu | Alle Quellen an einem Ort | All sources in one place |
+| 14–19 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint oben in der Liste | Oder jede FIT-Datei importieren | Or import any FIT file |
+| 19–27 s | Stelvio-Details mit Fotos, Karte im Vollbild mit Foto-Vorschauen, Satellit, Foto öffnen | Die ganze Route – mit deinen Fotos | The whole route – with your photos |
+| 27–32 s | Kennzahlen scrollen, „In Health sichern“ → gesichert | Komplett nach Apple Health | Complete in Apple Health |
+| 32–35 s | „Weitere Quellen“: dieselbe Fahrt auch von Dropbox | Keine doppelten Trainings | No duplicate workouts |
+| 35–44 s | Statistik › Radfahren: Ziel erreicht, Jahresverlauf gegen Vorjahr, Monate, Aktivitätskalender | Dein Jahr auf einen Blick | Your year at a glance |
+| 44–50 s | Endkarte: Logo, „Im App Store“, Routen-Hinweis OpenStreetMap | Kostenlos testen: 10 Aktivitäten. Danach Einmalkauf, kein Abo. | Try free: 10 activities. Then a one-time purchase, no subscription. |
 
 Der gezeichnete Einstieg erklärt den Namen: die Lücke zwischen Anbieter und Apple Health. Er verwendet eigene schlichte Formen im Markenstil (blauer Verlauf, Farben der Routenkarte für die Messreihen), keine Apple- oder Anbieterlogos und keine nachgezeichnete App-Oberfläche. Die Kurzaussage „nur eine Zusammenfassung“ beschreibt andere Apps allgemein, ohne einen Anbieter zu nennen.
 
-## Storyboard – App-Store-Fassung (≤ 30 s)
+## Storyboard – App-Store-Fassung (ca. 27 s)
 
-| Zeit | Bild | Text DE | Text EN |
-|---|---|---|---|
-| 0–3 s | Liste mit Routen | Deine Fahrten. Vollständig in Apple Health. | Your rides. Complete in Apple Health. |
-| 3–8 s | Konten, Abgleich | Von Wahoo, Zwift, Dropbox und mehr | From Wahoo, Zwift, Dropbox and more |
-| 8–15 s | Details mit Karte | Jede Kennzahl, jede Runde, die ganze Route | Every metric, every lap, the whole route |
-| 15–22 s | Export nach Apple Health | Komplett nach Apple Health | Complete in Apple Health |
-| 22–26 s | Übersprungenes Duplikat | Keine doppelten Trainings | No duplicate workouts |
-| 26–30 s | Statistik-Animation | Kostenlos testen, ohne Abo | Try free, no subscription |
+Dieselben Szenen gekürzt, ohne Einstieg und Endkarte; die letzte Einblendung lautet „Dein Jahr auf einen Blick – Kostenlos testen, danach Einmalkauf, kein Abo“.
 
 ## Gestaltung
 
@@ -62,18 +56,14 @@ Der gezeichnete Einstieg erklärt den Namen: die Lücke zwischen Anbieter und Ap
 
 ## Aufnahme und Produktion
 
-1. **Aufnahme** im iOS-Simulator (iPhone 17 Pro, Standardschriftgröße, Statusleiste 9:41 mit vollem Akku per `xcrun simctl status_bar`) mit `xcrun simctl io … recordVideo`, je Szene ein Clip, Deutsch und Englisch getrennt.
-2. **Texteinblendungen und gezeichneter Einstieg** als HTML/CSS-Vorlage (aus `preview-source.html` abgeleitet), mit headless Chrome Bild für Bild gerendert wie bei den Vorschaubildern.
-3. **Schnitt** reproduzierbar per Skript mit `ffmpeg` (kostenlos, per Homebrew; derzeit nicht installiert). Ergebnis: alle Fassungen aus denselben Clips, erneut erzeugbar bei Oberflächenänderungen.
-4. **Ablage** der fertigen Videos im Release-Ordner der Version, mit der sie hochgeladen werden: `Releases/<Version>/Video/`.
-5. Upload nach App Store Connect und YouTube durch dich.
+Alle Schritte sind Skripte in [`scripts/video/`](../../../scripts/video/); Zwischenstände liegen in `.local/video/` (nicht eingecheckt).
 
-## Offene Entscheidung: Daten im Video
-
-Der Demo-Modus hat nur drei synthetische Fahrten. Das reicht für Liste, Details und Health-Export, aber nicht für eine überzeugende Jahresstatistik und nicht für die Duplikat-Szene.
-
-- **A (empfohlen):** Demo-Daten nur für Aufnahmen erweitern (Startargument, z. B. ein Jahr synthetischer Fahrten mit Routen und einer doppelten Aktivität). Keine persönlichen Daten, reproduzierbar im Simulator. Kleine Codeänderung, im normalen Demo-Modus unverändert.
-- **B:** Aufnahme auf deinem iPhone mit echten Daten. Echter, aber Routen zeigen Wohnort und Gewohnheiten; nicht im Simulator wiederholbar.
+1. **Daten:** ausschließlich synthetische Fahrten, keine persönlichen Daten. [`rides.py`](../../../scripts/video/rides.py) legt Orte, Daten und Quellen fest (15 Fahrten weltweit, Vorjahresfahrten, ein Duplikat über Dropbox, eine Importdatei, Zwift-Fahrten in Watopia); [`fetch-routes.py`](../../../scripts/video/fetch-routes.py) holt die Straßenführung per OpenStreetMap-Routing (OSRM), [`generate-library.py`](../../../scripts/video/generate-library.py) schreibt daraus FIT-Dateien und die App-Bibliothek. Routen © OpenStreetMap-Mitwirkende (ODbL); der Hinweis steht in den Karten-Szenen und auf der Endkarte.
+2. **Fotos:** frei nutzbare Unsplash-Bilder (Unsplash-Lizenz), [`make-photos.py`](../../../scripts/video/make-photos.py) gibt ihnen Aufnahmezeit und Ort der jeweiligen Fahrt.
+3. **Simulator:** [`seed-simulator.sh`](../../../scripts/video/seed-simulator.sh) `de|en` richtet ein eigenes Gerät ein (Sprache, Statusleiste 9:41, App, Bibliothek, Importdatei, Fotos); Health-Zugriff einmal in der App erlauben. [`record.sh`](../../../scripts/video/record.sh) nimmt je Szene einen Clip auf.
+4. **Schnitt:** [`cut.py`](../../../scripts/video/cut.py) `de|en` rendert Hintergrund, Einblendungen, Einstieg und Endkarte aus [`overlay.html`](../../../scripts/video/overlay.html) mit headless Chrome und schneidet mit `ffmpeg` beide Fassungen (H.264, 30 fps, stille AAC-Stereospur bis zur Musikwahl). Nach einer neuen Aufnahme die Abschnittszeiten in `SCENES` anpassen.
+5. **Ablage** der fertigen Videos im Release-Ordner der Version, mit der sie hochgeladen werden: `Releases/<Version>/Video/`.
+6. Upload nach App Store Connect und YouTube durch dich.
 
 ## Kosten
 

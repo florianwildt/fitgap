@@ -1,0 +1,117 @@
+<!doctype html>
+<!--
+  Stills for the app video (same look as Assets/Brand/preview-source.html), rendered by cut.py with headless Chrome.
+  Query parameters:
+    kind   = bg | mask | caption | intro1 | intro2 | end
+    w, h   = output size in pixels
+    sx, sy, sw, sh, b = screen rectangle and bezel width in pixels (bg, mask)
+    head, sub, note    = texts (caption, intro, end); top = height of the caption area in pixels
+    lang   = de | en (labels inside the drawings)
+  Layout is drawn on a canvas whose width is 660 and scaled to the output size.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;overflow:hidden;background:transparent}
+  body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;color:#fff;position:relative}
+  .brand{position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 62%, rgba(120,160,255,.30), transparent 70%),
+      linear-gradient(180deg,#0A62FF 0%,#0B4FD8 45%,#062F9A 100%)}
+  .bezel{position:absolute;background:#111;box-shadow:0 30px 60px rgba(0,20,90,.45)}
+  .cap{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:12px;padding:0 34px;box-sizing:border-box}
+  h1{margin:0;font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+  p{margin:0;font-size:21px;font-weight:500;opacity:.88;line-height:1.28;text-wrap:balance}
+  .note{position:absolute;left:0;right:0;text-align:center;font-size:12px;opacity:.6;font-weight:500}
+
+  /* drawings */
+  .stage{position:absolute;left:0;right:0}
+  .pill{position:absolute;left:40px;width:170px;height:46px;border-radius:23px;background:rgba(255,255,255,.16);
+    border:1.5px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+  .health{position:absolute;right:40px;width:170px;border-radius:28px;background:#fff;color:#111;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:19px;box-shadow:0 20px 40px rgba(0,20,90,.35)}
+  .heart{width:58px;height:58px;border-radius:14px;background:#fff;border:1.5px solid #e5e5ea;display:flex;align-items:center;justify-content:center}
+  svg{position:absolute;left:0;top:0;overflow:visible}
+  .label{position:absolute;font-size:15px;font-weight:600;opacity:.9;text-align:center}
+  .fit{position:absolute;left:270px;width:120px;height:150px;border-radius:14px;background:#fff;color:#0B4FD8;
+    box-shadow:0 20px 40px rgba(0,20,90,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    font-weight:800;font-size:22px}
+  .fit img{width:62px;height:62px;border-radius:14px}
+  .logo{position:absolute;left:50%;transform:translateX(-50%);width:150px;height:150px;border-radius:34px;box-shadow:0 24px 48px rgba(0,20,90,.45)}
+  .store{position:absolute;left:50%;transform:translateX(-50%);background:#fff;color:#0B4FD8;font-weight:800;font-size:22px;
+    padding:12px 26px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+<script>
+  var q = new URLSearchParams(location.search);
+  var W = +q.get('w'), H = +q.get('h'), z = W / 660, kind = q.get('kind');
+  var de = q.get('lang') !== 'en';
+  var px = function (k) { return (+q.get(k) || 0) / z; };   // pixel parameter → canvas units
+  document.documentElement.style.zoom = z;
+  document.body.style.width = 660 + 'px';
+  document.body.style.height = H / z + 'px';
+  var h = H / z, out = '';
+  function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function caption(top, height) {
+    return '<div class="cap" style="top:' + top + 'px;height:' + height + 'px"><h1>' + esc(q.get('head')) + '</h1>' +
+      (q.get('sub') ? '<p>' + esc(q.get('sub')) + '</p>' : '') + '</div>';
+  }
+  function heart() {
+    return '<div class="heart"><svg width="34" height="30" viewBox="0 0 34 30" style="position:static">' +
+      '<path d="M17 29 C6 21 0 15 0 8.5 C0 3.6 3.8 0 8.5 0 C12.2 0 15.2 2.2 17 5.2 C18.8 2.2 21.8 0 25.5 0 C30.2 0 34 3.6 34 8.5 C34 15 28 21 17 29Z" fill="#FF2D55"/></svg></div>';
+  }
+  var sources = ['Wahoo', 'Zwift', 'Hammerhead', 'Dropbox'];
+
+  if (kind === 'bg') {
+    out = '<div class="brand"></div><div class="bezel" style="left:' + (px('sx') - px('b')) + 'px;top:' + (px('sy') - px('b')) +
+      'px;width:' + (px('sw') + 2 * px('b')) + 'px;height:' + (h - px('sy') + px('b') + 40) + 'px;border-radius:' + (px('sw') * 0.118 + px('b')) + 'px"></div>';
+  } else if (kind === 'mask') {
+    document.documentElement.style.background = '#000';
+    out = '<div style="position:absolute;background:#fff;left:' + px('sx') + 'px;top:' + px('sy') + 'px;width:' + px('sw') +
+      'px;height:' + (h - px('sy') + 40) + 'px;border-radius:' + (px('sw') * 0.118) + 'px"></div>';
+  } else if (kind === 'caption') {
+    out = caption(0, px('top'));
+    if (q.get('note')) out += '<div class="note" style="top:' + (px('top') - 22) + 'px">' + esc(q.get('note')) + '</div>';
+  } else if (kind === 'intro1' || kind === 'intro2') {
+    var y0 = h / 2 - 110, gap = 66, mid = y0 + 1.5 * gap + 23;  // not "top": that is window.top
+    out = '<div class="brand"></div>' + caption(y0 - 250, 200);
+    sources.forEach(function (s, i) { out += '<div class="pill" style="top:' + (y0 + i * gap) + 'px">' + s + '</div>'; });
+    out += '<div class="health" style="top:' + (mid - 85) + 'px;height:170px">' + heart() + 'Apple Health</div>';
+    var svg = '<svg width="660" height="' + h + '">';
+    if (kind === 'intro1') {
+      sources.forEach(function (s, i) {
+        var y = y0 + i * gap + 23;
+        svg += '<path d="M210 ' + y + ' C 250 ' + y + ', 250 ' + mid + ', 290 ' + mid + '" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/>';
+      });
+      svg += '<line x1="290" y1="' + mid + '" x2="350" y2="' + mid + '" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>' +
+        '<line x1="390" y1="' + mid + '" x2="450" y2="' + mid + '" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>' +
+        '<text x="370" y="' + (mid + 8) + '" text-anchor="middle" font-size="26" font-weight="800" fill="#FFD60A">?</text></svg>';
+      out += svg + '<div class="label" style="left:290px;width:160px;top:' + (mid + 22) + 'px">' + (de ? 'nur Zusammenfassung' : 'summary only') + '</div>';
+    } else {
+      var colors = ['#FF453A', '#FFD60A', '#30D158', '#64D2FF'];
+      sources.forEach(function (s, i) {
+        var y = y0 + i * gap + 23;
+        svg += '<path d="M210 ' + y + ' C 245 ' + y + ', 240 ' + mid + ', 270 ' + mid + '" stroke="rgba(255,255,255,.7)" stroke-width="3" fill="none"/>';
+      });
+      colors.forEach(function (c, i) {
+        var y = mid - 24 + i * 16;
+        svg += '<path d="M390 ' + y + ' L 450 ' + y + '" stroke="' + c + '" stroke-width="10" stroke-linecap="round"/>';
+      });
+      out += svg + '</svg><div class="fit" style="top:' + (mid - 75) + 'px"><img src="../../Assets/Brand/fitgap-logo-512.png">.fit</div>' +
+        '<div class="label" style="left:230px;width:200px;top:' + (mid + 90) + 'px">' +
+        (de ? 'Herzfrequenz · Leistung · Trittfrequenz · Runden · Route' : 'Heart rate · Power · Cadence · Laps · Route') + '</div>';
+    }
+  } else if (kind === 'end') {
+    var c = h / 2;
+    out = '<div class="brand"></div><img class="logo" style="top:' + (c - 250) + 'px" src="../../Assets/Brand/fitgap-logo-512.png">' +
+      '<div class="cap" style="top:' + (c - 70) + 'px;height:170px"><h1>FITgap</h1><p>' + esc(q.get('sub')) + '</p></div>' +
+      '<div class="store" style="top:' + (c + 130) + 'px">' + esc(q.get('head')) + '</div>' +
+      (q.get('note') ? '<div class="note" style="top:' + (h - 60) + 'px">' + esc(q.get('note')) + '</div>' : '');
+  }
+  document.body.innerHTML = out;
+</script>
+</body>
+</html>
