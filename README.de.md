@@ -37,6 +37,7 @@ FITgap ist eine schlanke Open-Source-iPhone-App, die deine **Original-FIT-Dateie
 - **Große Archive:** Seitenweiser Abgleich mit Fortsetzung, Beachtung der Abruflimits von Wahoo und Dropbox und abbrechbare Downloads. Ab iOS 26 läuft ein selbst gestarteter Abgleich oder Health-Export nach dem Verlassen der App weiter, mit Fortschritt in der Dynamic Island.
 - **Integrität:** Downloads werden atomar gespeichert und vor dem Teilen per SHA-256 geprüft.
 - **Kostenlos testen:** FITgap ist für bis zu 10 Aktivitäten kostenlos, geladen oder importiert, mit allen Funktionen. Ein einmaliger In-App-Kauf lädt und importiert beliebig viele. Eine gezählte Aktivität bleibt gezählt, auch wenn ihre Datei gelöscht wird. Wer die frühere kostenpflichtige App gekauft hat, behält alles ohne erneuten Kauf.
+- **Bewertung:** Nach drei in Apple Health gesicherten Trainings bittet FITgap über den iOS-Dialog um eine Bewertung im App Store, höchstens einmal je Version und nie im Demo-Modus; ob er erscheint, entscheidet iOS.
 - **Demo-Modus:** App ohne Konto mit drei synthetischen Beispielfahrten samt Strecken ausprobieren, auch den Export nach Apple Health. Zurücksetzen oder Beenden der Demo entfernt die Demo-Trainings wieder aus Health.
 - **Startprotokoll:** *Konten › Diagnose › Startprotokoll teilen* übergibt eine lokale Textdatei mit Startzeiten (App-Version, Gerätemodell, iOS-Version, Anzahl der Aktivitäten) ans Share Sheet, etwa als Anhang einer Support-E-Mail. Sie entsteht nur auf dem Gerät und wird nie automatisch gesendet.
 

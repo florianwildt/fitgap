@@ -30,6 +30,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var healthInProgress: [String] = []
     /// Shows the one-time purchase once the free activities are used up.
     @Published var purchaseOffered = false
+    /// Set after an export that brought the saved workouts to the rating threshold; the view hands it to iOS.
+    @Published private(set) var reviewPending = false
+    private let review: ReviewPrompt
     let purchases: Purchases
     /// A sync that leaves activities out offers the purchase once per app session; tapping one offers it every time.
     private var offeredAfterSync = false
@@ -94,6 +97,7 @@ final class AppModel: ObservableObject {
         self.wahoo = wahoo; self.zwift = zwift; self.mywhoosh = mywhoosh; self.hammerhead = hammerhead; self.dropbox = dropbox
         self.intervals = intervals
         self.purchases = purchases ?? Purchases()
+        review = ReviewPrompt(defaults: defaults)
         healthAutoExportSince = defaults.object(forKey: healthAutoExportKey) as? Date
         let requestedDemo = defaults.bool(forKey: "demoMode")
         do {
@@ -555,6 +559,14 @@ final class AppModel: ObservableObject {
         summary.finished = true
         healthSummary = summary
         if let failure { errorMessage = Self.message(failure) }
+        if failure == nil, !isDemo, review.record(saved: summary.saved, version: Self.appVersion) { reviewPending = true }
+    }
+
+    private static var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+
+    func reviewRequested() {
+        reviewPending = false
+        review.requested(version: Self.appVersion)
     }
 
     private func access(_ source: Source) async throws -> String {
