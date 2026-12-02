@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / '.local/video'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 FPS, XFADE = 30, 0.4
+INTRO_PACE = 1.3  # the intro animation (timed in overlay.html) plays this much slower; the rest holds its last state
 REC_W, REC_H = 1320, 2868
 
 FORMATS = {
@@ -34,7 +35,7 @@ TEXT = {
         'photos': ('Fotos von unterwegs direkt auf der Strecke', 'Automatische Zuordnung anhand der Aufnahmezeit'),
         'map': ('Vollbildkarte mit Satellitenansicht', 'Fotos per Tipp in voller Größe'),
         'health': ('Vollständige Sicherung in Apple Health', 'Herzfrequenz, Leistung, Trittfrequenz, Runden und Route'),
-        'stats': ('Dein Jahr im Überblick', 'Jahresziel und Vorjahresvergleich'),
+        'stats': ('Dein Jahr im Überblick', 'Jahresziel, Vorjahresvergleich, Aktivitätskalender und Bestwerte'),
         'stats_store': ('Dein Jahr im Überblick', 'Kostenloser Test, danach Einmalkauf ohne Abo'),
         'end': ('Im App Store', 'Kostenloser Test mit 10 Aktivitäten. Danach Einmalkauf ohne Abo.'),
     },
@@ -47,7 +48,7 @@ TEXT = {
         'photos': ('Photos from the road, right on the route', 'Matched automatically by capture time'),
         'map': ('Full-screen map with satellite view', 'Photos full size with a tap'),
         'health': ('Complete backup in Apple Health', 'Heart rate, power, cadence, laps and route'),
-        'stats': ('Your year at a glance', 'Yearly goal and comparison with last year'),
+        'stats': ('Your year at a glance', 'Yearly goal, comparison with last year, activity calendar and records'),
         'stats_store': ('Your year at a glance', 'Free trial, then a one-time purchase without subscription'),
         'end': ('On the App Store', 'Free trial with 10 activities. Then a one-time purchase without subscription.'),
     },
@@ -58,14 +59,14 @@ MAP_SCENES = {'list', 'import', 'photos', 'map'}
 # Holds repeat the first or last frame of a segment so viewers can read the caption and follow each step.
 SCENES = {
     'youtube': [
-        ('intro', 7.4),
-        ('list', '01-liste', [(0, 2.48, 1.0, 0.6), (5.31, 7.98, 0, 0.6)]),
-        ('sources', '02-quellen', [(0, 1.5, 1.0, 0), (2.9, 7.4)]),
-        ('import', '03-import', [(0.8, 2.75, 0.6, 0), (7.55, 8.4), (10.6, 11.6), (16.85, 18.3), (28.5, 29.23, 0, 1.8)]),
-        ('photos', '04-fotos', [(0, 1.6, 1.0, 1.0), (7.7, 9.3, 0, 1.0)]),
-        ('map', '04-fotos', [(12.8, 14.6, 0.4, 0.4), (19.45, 20.9, 0, 0.6), (25.5, 27.2, 0, 1.5)]),
-        ('health', '05-health', [(6.0, 8.7, 0.8, 1.2), (18.75, 19.6, 0, 2.0)]),
-        ('stats', '07-statistik', [(3.6, 6.2, 0.5, 1.5), (11.75, 15.0, 0, 1.5)]),
+        # After the intro the same order as the App Store preview, with more time for photos and statistics.
+        ('intro', 11.0),
+        ('list', '01-liste', [(0, 2.48, 0.8, 0.7)]),
+        ('sources', '02-quellen', [(0, 1.5, 0.6, 0), (2.9, 5.5)]),
+        ('photos', '04-fotos', [(0, 1.6, 1.0, 1.0), (7.7, 9.3, 0, 1.2)]),
+        ('map', '04-fotos', [(12.8, 14.6, 0.4, 0.4), (19.45, 20.9, 0, 0.8), (25.5, 27.2, 0, 1.2), (31.95, 33.5, 0, 1.5)]),
+        ('health', '05-health', [(6.4, 8.7, 0.4, 0.8), (18.75, 19.6, 0, 1.6)]),
+        ('stats', '07-statistik', [(3.6, 6.2, 0.5, 1.5), (11.75, 15.0, 0, 1.5), (22.15, 25.6, 0, 2.0)]),
         ('end', 5.0),
     ],
     'appstore': [
@@ -143,7 +144,7 @@ def intro_clip(out, fmt, lang, seconds, build):
     count = round(seconds * FPS)
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda n: still(frames / f'{n:04d}.png', fmt, lang, kind='intro', head=head, head2=head2,
-                                      t=f'{n / FPS:.4f}'), range(count)))
+                                      t=f'{n / FPS / INTRO_PACE:.4f}'), range(count)))
     run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', str(frames / '%04d.png'), '-vf', 'format=yuv420p',
          *encode_args(out)])
     return count / FPS
