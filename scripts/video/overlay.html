@@ -2,10 +2,11 @@
 <!--
   Stills for the app video (same look as Assets/Brand/preview-source.html), rendered by cut.py with headless Chrome.
   Query parameters:
-    kind   = bg | mask | caption | intro1 | intro2 | end
+    kind   = bg | mask | caption | intro | end
     w, h   = output size in pixels
     sx, sy, sw, sh, b = screen rectangle and bezel width in pixels (bg, mask)
     head, sub, note    = texts (caption, intro, end); top = height of the caption area in pixels
+    head2, t           = second headline and time in seconds (intro)
     lang   = de | en (labels inside the drawings)
   Layout is drawn on a canvas whose width is 660 and scaled to the output size.
 -->
@@ -75,35 +76,65 @@
   } else if (kind === 'caption') {
     out = caption(0, px('top'));
     if (q.get('note')) out += '<div class="note" style="top:' + (px('top') - 22) + 'px">' + esc(q.get('note')) + '</div>';
-  } else if (kind === 'intro1' || kind === 'intro2') {
+  } else if (kind === 'intro') {
+    // One frame of the animated intro at time t (seconds); cut.py renders every frame.
+    var t = +q.get('t') || 0;
+    var cl = function (x) { return Math.max(0, Math.min(1, x)); };
+    var p = function (a, b) { return cl((t - a) / (b - a)); };
+    var eo = function (x) { return 1 - Math.pow(1 - x, 3); };
+    var eio = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    var back = function (x) { return x <= 0 ? 0 : 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2); };
     var y0 = h / 2 - 110, gap = 66, mid = y0 + 1.5 * gap + 23;  // not "top": that is window.top
-    out = '<div class="brand"></div>' + caption(y0 - 250, 200);
-    sources.forEach(function (s, i) { out += '<div class="pill" style="top:' + (y0 + i * gap) + 'px">' + s + '</div>'; });
-    out += '<div class="health" style="top:' + (mid - 85) + 'px;height:170px">' + heart() + 'Apple Health</div>';
-    var svg = '<svg width="660" height="' + h + '">';
-    if (kind === 'intro1') {
-      sources.forEach(function (s, i) {
-        var y = y0 + i * gap + 23;
-        svg += '<path d="M210 ' + y + ' C 250 ' + y + ', 250 ' + mid + ', 290 ' + mid + '" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/>';
-      });
-      svg += '<line x1="290" y1="' + mid + '" x2="350" y2="' + mid + '" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>' +
-        '<line x1="390" y1="' + mid + '" x2="450" y2="' + mid + '" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>' +
-        '<text x="370" y="' + (mid + 8) + '" text-anchor="middle" font-size="26" font-weight="800" fill="#FFD60A">?</text></svg>';
-      out += svg + '<div class="label" style="left:290px;width:160px;top:' + (mid + 22) + 'px">' + (de ? 'nur Zusammenfassung' : 'summary only') + '</div>';
-    } else {
-      var colors = ['#FF453A', '#FFD60A', '#30D158', '#64D2FF'];
-      sources.forEach(function (s, i) {
-        var y = y0 + i * gap + 23;
-        svg += '<path d="M210 ' + y + ' C 245 ' + y + ', 240 ' + mid + ', 270 ' + mid + '" stroke="rgba(255,255,255,.7)" stroke-width="3" fill="none"/>';
-      });
-      colors.forEach(function (c, i) {
-        var y = mid - 24 + i * 16;
-        svg += '<path d="M390 ' + y + ' L 450 ' + y + '" stroke="' + c + '" stroke-width="10" stroke-linecap="round"/>';
-      });
-      out += svg + '</svg><div class="fit" style="top:' + (mid - 75) + 'px"><img src="../../Assets/Brand/fitgap-logo-512.png">.fit</div>' +
-        '<div class="label" style="left:230px;width:200px;top:' + (mid + 90) + 'px">' +
-        (de ? 'Herzfrequenz · Leistung · Trittfrequenz · Runden · Route' : 'Heart rate · Power · Cadence · Laps · Route') + '</div>';
+    out = '<div class="brand" style="background:radial-gradient(ellipse 70% 45% at ' + (44 + t * 1.6) + '% ' + (66 - t * 1.2) +
+      '%, rgba(120,160,255,.30), transparent 70%),linear-gradient(180deg,#0A62FF 0%,#0B4FD8 45%,#062F9A 100%)"></div>';
+    var head = function (text, o, dy) {
+      return o <= 0 ? '' : '<div class="cap" style="top:' + (y0 - 250 + dy) + 'px;height:200px;opacity:' + o + '"><h1>' + esc(text) + '</h1></div>';
+    };
+    var in1 = eo(p(0.9, 1.5)), out1 = eio(p(3.6, 4.1)), in2 = eo(p(4.4, 5.0));
+    out += head(q.get('head'), in1 * (1 - out1), 24 * (1 - in1) - 30 * out1) + head(q.get('head2'), in2, 24 * (1 - in2));
+    sources.forEach(function (s, i) {
+      var a = eo(p(0.05 + i * 0.1, 0.6 + i * 0.1));
+      out += '<div class="pill" style="top:' + (y0 + i * gap) + 'px;opacity:' + a + ';transform:translateX(' + (-70 * (1 - a)) + 'px)">' + s + '</div>';
+    });
+    var hc = back(p(0.3, 0.9)), pulse = 1 + 0.07 * Math.sin(Math.PI * p(5.6, 6.1));
+    out += '<div class="health" style="top:' + (mid - 85) + 'px;height:170px;opacity:' + cl(hc * 1.5) + ';transform:scale(' +
+      (0.7 + 0.3 * hc) * pulse + ')">' + heart() + 'Apple Health</div>';
+
+    var svg = '<svg width="660" height="' + h + '">', lp = eio(p(0.7, 1.5));
+    sources.forEach(function (s, i) {
+      var y = y0 + i * gap + 23;
+      svg += '<path pathLength="1" stroke-dasharray="1" stroke-dashoffset="' + (1 - lp) + '" d="M210 ' + y + ' C 245 ' + y + ', 240 ' + mid +
+        ', 270 ' + mid + '" stroke="rgba(255,255,255,.65)" stroke-width="3" fill="none"/>';
+    });
+    // The gap: a dashed line with a question mark; only a single dot (the summary) crosses it.
+    var fade1 = 1 - eio(p(3.6, 4.1)), gx = 270 + 180 * eo(p(1.6, 2.4));
+    if (fade1 > 0 && gx > 270) {
+      svg += '<g opacity="' + fade1 + '"><line x1="270" y1="' + mid + '" x2="' + Math.min(gx, 340) + '" y2="' + mid + '" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>';
+      if (gx > 380) svg += '<line x1="380" y1="' + mid + '" x2="' + gx + '" y2="' + mid + '" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>';
+      var qm = back(p(2.0, 2.4));
+      if (qm > 0) svg += '<text x="360" y="' + (mid + 9) + '" text-anchor="middle" font-size="28" font-weight="800" fill="#FFD60A" transform="translate(360 ' +
+        mid + ') scale(' + qm + ') translate(-360 ' + (-mid) + ')">?</text>';
+      var dot = p(2.6, 3.5);
+      if (dot > 0 && dot < 1) svg += '<circle cx="' + (270 + 180 * eio(dot)) + '" cy="' + mid + '" r="7" fill="#fff" opacity="' + Math.sin(Math.PI * dot) + '"/>';
+      svg += '</g>';
     }
+    // The FIT file closes the gap and the data streams flow on to Apple Health.
+    var colors = ['#FF453A', '#FFD60A', '#30D158', '#64D2FF'];
+    colors.forEach(function (c, i) {
+      var k = eo(p(4.5 + i * 0.12, 5.1 + i * 0.12)), y = mid - 24 + i * 16;
+      if (k <= 0) return;
+      svg += '<path d="M390 ' + y + ' L ' + (390 + 60 * k) + ' ' + y + '" stroke="' + c + '" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M390 ' + y + ' L ' + (390 + 60 * k) + ' ' + y + '" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="3 13" stroke-dashoffset="' +
+        (-t * 45) + '" stroke-linecap="round"/>';
+    });
+    out += svg + '</svg>';
+    var fc = back(p(4.0, 4.5));
+    if (fc > 0) out += '<div class="fit" style="top:' + (mid - 75) + 'px;opacity:' + cl(fc * 1.5) + ';transform:scale(' + (0.6 + 0.4 * fc) +
+      ')"><img src="../../Assets/Brand/fitgap-logo-512.png">.fit</div>';
+    var l1 = fade1 * eo(p(2.3, 2.8)), l2 = eo(p(5.2, 5.7));
+    if (l1 > 0) out += '<div class="label" style="left:280px;width:160px;opacity:' + l1 + ';top:' + (mid + 22) + 'px">' + (de ? 'nur Zusammenfassung' : 'summary only') + '</div>';
+    if (l2 > 0) out += '<div class="label" style="left:230px;width:200px;opacity:' + l2 + ';top:' + (mid + 90) + 'px">' +
+      (de ? 'Herzfrequenz · Leistung · Trittfrequenz · Runden · Route' : 'Heart rate · Power · Cadence · Laps · Route') + '</div>';
   } else if (kind === 'end') {
     var c = h / 2;
     out = '<div class="brand"></div><img class="logo" style="top:' + (c - 250) + 'px" src="../../Assets/Brand/fitgap-logo-512.png">' +

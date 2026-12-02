@@ -7,6 +7,7 @@ Needs ffmpeg and Google Chrome (stills from overlay.html). Segment times refer t
 new take, read them again from the recording (e.g. ffmpeg freezedetect) and update SCENES.
 """
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
@@ -30,7 +31,7 @@ TEXT = {
         'list': ('Alle Fahrten an einem Ort', 'Jede Fahrt mit ihrer Strecke'),
         'sources': ('Direkter Abruf beim Anbieter', 'Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu'),
         'import': ('Import aus der Dateien-App', 'Für jede weitere FIT-Datei'),
-        'photos': ('Deine Fotos an der Strecke', 'Zuordnung über die Aufnahmezeit'),
+        'photos': ('Fotos von unterwegs direkt auf der Strecke', 'Automatische Zuordnung anhand der Aufnahmezeit'),
         'map': ('Vollbildkarte mit Satellitenansicht', 'Fotos per Tipp in voller Größe'),
         'health': ('Vollständige Sicherung in Apple Health', 'Herzfrequenz, Leistung, Trittfrequenz, Runden und Route'),
         'stats': ('Dein Jahr im Überblick', 'Jahresziel und Vorjahresvergleich'),
@@ -43,7 +44,7 @@ TEXT = {
         'list': ('All your rides in one place', 'Every ride with its route'),
         'sources': ('Direct download from your provider', 'Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu'),
         'import': ('Import from the Files app', 'For any other FIT file'),
-        'photos': ('Your photos along the route', 'Matched by capture time'),
+        'photos': ('Photos from the road, right on the route', 'Matched automatically by capture time'),
         'map': ('Full-screen map with satellite view', 'Photos full size with a tap'),
         'health': ('Complete backup in Apple Health', 'Heart rate, power, cadence, laps and route'),
         'stats': ('Your year at a glance', 'Yearly goal and comparison with last year'),
@@ -57,7 +58,7 @@ MAP_SCENES = {'list', 'import', 'photos', 'map'}
 # Holds repeat the first or last frame of a segment so viewers can read the caption and follow each step.
 SCENES = {
     'youtube': [
-        ('intro1', 3.8), ('intro2', 3.8),
+        ('intro', 7.4),
         ('list', '01-liste', [(0, 2.48, 1.0, 0.6), (5.31, 7.98, 0, 0.6)]),
         ('sources', '02-quellen', [(0, 1.5, 1.0, 0), (2.9, 7.4)]),
         ('import', '03-import', [(0.8, 2.75, 0.6, 0), (7.55, 8.4), (10.6, 11.6), (16.85, 18.3), (28.5, 29.23, 0, 1.8)]),
@@ -77,8 +78,8 @@ SCENES = {
 }
 
 
-def run(cmd):
-    subprocess.run(cmd, check=True)
+def run(cmd, quiet=False):
+    subprocess.run(cmd, check=True, **(dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if quiet else {}))
 
 
 def still(out, fmt, lang, **params):
@@ -89,7 +90,7 @@ def still(out, fmt, lang, **params):
     url = (ROOT / 'scripts/video/overlay.html').as_uri() + '?' + query
     run([CHROME, '--headless', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000',
          '--allow-file-access-from-files', f'--window-size={f["W"]},{f["H"]}', '--virtual-time-budget=2000',
-         f'--screenshot={out}', url])
+         f'--screenshot={out}', url], quiet=True)
     # Headless Chrome may render a few pixels short; pad to the exact size.
     run(['ffmpeg', '-v', 'error', '-y', '-i', str(out), '-vf', f'pad={f["W"]}:{f["H"]}:0:0:color=0x00000000,format=rgba',
          str(out) + '.png'])
@@ -134,6 +135,20 @@ def still_clip(out, fmt, lang, kind, seconds, build):
     return seconds
 
 
+def intro_clip(out, fmt, lang, seconds, build):
+    """Render the animated intro frame by frame (overlay.html, kind=intro) and encode it."""
+    frames = build / f'{fmt}-intro'
+    frames.mkdir(exist_ok=True)
+    head, head2 = TEXT[lang]['intro1'][0], TEXT[lang]['intro2'][0]
+    count = round(seconds * FPS)
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda n: still(frames / f'{n:04d}.png', fmt, lang, kind='intro', head=head, head2=head2,
+                                      t=f'{n / FPS:.4f}'), range(count)))
+    run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', str(frames / '%04d.png'), '-vf', 'format=yuv420p',
+         *encode_args(out)])
+    return count / FPS
+
+
 def make(fmt, lang):
     build = CACHE / f'build/{lang}'
     build.mkdir(parents=True, exist_ok=True)
@@ -142,7 +157,9 @@ def make(fmt, lang):
     clips, durations = [], []
     for i, scene in enumerate(SCENES[fmt]):
         out = build / f'{fmt}-{i:02d}-{scene[0]}.mp4'
-        if len(scene) == 2:
+        if scene[0] == 'intro':
+            durations.append(intro_clip(out, fmt, lang, scene[1], build))
+        elif len(scene) == 2:
             durations.append(still_clip(out, fmt, lang, scene[0], scene[1], build))
         else:
             durations.append(app_clip(out, fmt, lang, *scene, build))

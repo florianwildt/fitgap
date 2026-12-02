@@ -31,11 +31,11 @@ Szenenfolge und Abschnitte der Aufnahmen stehen in [`scripts/video/cut.py`](../.
 
 | Zeit | Bild | Texteinblendung DE | Texteinblendung EN |
 |---|---|---|---|
-| 0–7 s | **Gezeichnet:** Anbieter links, Apple Health rechts, dazwischen nur eine gestrichelte „Zusammenfassung“; dann schließt eine FIT-Datei die Lücke, Messreihen fließen hinüber | Lückenhafte Übertragung nach Apple Health / Lückenlose Übertragung mit FITgap | Incomplete transfer to Apple Health / Complete transfer with FITgap |
+| 0–7 s | **Animiert:** Anbieter gleiten herein, Apple Health springt auf, Linien zeichnen sich; über die gestrichelte Lücke wandert nur ein Punkt („Zusammenfassung“); dann springt eine FIT-Datei in die Lücke, farbige Messreihen fließen hinüber, Apple Health pulsiert | Lückenhafte Übertragung nach Apple Health / Lückenlose Übertragung mit FITgap | Incomplete transfer to Apple Health / Complete transfer with FITgap |
 | 7–14 s | Liste mit Routenvorschauen, scrollend | Alle Fahrten an einem Ort – Jede Fahrt mit ihrer Strecke | All your rides in one place – Every ride with its route |
 | 14–20 s | Filter › Datenquelle: Zwift, Wahoo, Hammerhead, Dropbox, intervals.icu | Direkter Abruf beim Anbieter – Wahoo, Zwift, Hammerhead, Dropbox und intervals.icu | Direct download from your provider – Wahoo, Zwift, Hammerhead, Dropbox and intervals.icu |
 | 20–28 s | FIT-Datei aus der Dateien-App öffnen, sie erscheint oben in der Liste | Import aus der Dateien-App – Für jede weitere FIT-Datei | Import from the Files app – For any other FIT file |
-| 28–34 s | Stelvio-Details mit Fotos, Karte im Vollbild mit Foto-Vorschauen | Deine Fotos an der Strecke – Zuordnung über die Aufnahmezeit | Your photos along the route – Matched by capture time |
+| 28–34 s | Stelvio-Details mit Fotos, Karte im Vollbild mit Foto-Vorschauen | Fotos von unterwegs direkt auf der Strecke – Automatische Zuordnung anhand der Aufnahmezeit | Photos from the road, right on the route – Matched automatically by capture time |
 | 34–42 s | Kartentyp Satellit, Foto öffnen | Vollbildkarte mit Satellitenansicht – Fotos per Tipp in voller Größe | Full-screen map with satellite view – Photos full size with a tap |
 | 42–49 s | Kennzahlen scrollen, „In Health sichern“ → gesichert | Vollständige Sicherung in Apple Health – Herzfrequenz, Leistung, Trittfrequenz, Runden und Route | Complete backup in Apple Health – Heart rate, power, cadence, laps and route |
 | 49–58 s | Statistik › Radfahren: Ziel erreicht, Jahresverlauf gegen Vorjahr | Dein Jahr im Überblick – Jahresziel und Vorjahresvergleich | Your year at a glance – Yearly goal and comparison with last year |
