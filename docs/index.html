@@ -7,7 +7,14 @@
 <meta name="description" content="FITgap downloads your original FIT files from Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox and intervals.icu to your iPhone, imports FIT files from other apps, saves them to Apple Health in full with a duplicate check, or shares them unchanged. Year statistics with goals, workouts from every Health app as FIT, photos on the route map. Free for 10 activities, unlimited with a one-time purchase. Open source, no backend.">
 <meta property="og:title" content="FITgap">
 <meta property="og:description" content="Your original FIT files. Complete in Apple Health.">
-<meta property="og:image" content="assets/header-en.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://florianwildt.github.io/fitgap/">
+<meta property="og:image" content="https://florianwildt.github.io/fitgap/assets/header-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://florianwildt.github.io/fitgap/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FITgap","operatingSystem":"iOS 17.0 or later","applicationCategory":"HealthApplication","url":"https://florianwildt.github.io/fitgap/","downloadUrl":"https://apps.apple.com/app/id6825090575","image":"https://florianwildt.github.io/fitgap/assets/logo.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.apache.org/licenses/LICENSE-2.0","author":{"@type":"Person","name":"Florian Wildt"}}
+</script>
 <meta name="apple-itunes-app" content="app-id=6825090575">
 <link rel="icon" href="assets/logo.png">
 <style>
@@ -51,6 +58,8 @@ h2{font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.01em;margin:
 .steps li{counter-increment:s;background:var(--card);border-radius:20px;padding:24px;font-weight:600}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;margin-bottom:12px}
 .steps .sub{display:block;font-weight:400;color:var(--muted);font-size:16px}
+.guides{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0;margin:0;list-style:none}
+.guides a{display:inline-block;background:var(--card);border-radius:980px;padding:8px 16px;font-size:16px}
 .oss{text-align:center;max-width:680px;margin:0 auto;color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;text-align:center;color:var(--muted);font-size:14px}
 footer a{color:var(--muted);text-decoration:underline}
@@ -123,6 +132,26 @@ html[lang=en] span[data-l=en],html[lang=de] span[data-l=de]{display:inline}
   </section>
 
   <section>
+    <h2><span data-l="en">Guides</span><span data-l="de">Anleitungen</span></h2>
+    <ul class="guides">
+      <li data-l="en"><a href="zwift-apple-health/en/">Zwift → Apple Health</a></li>
+      <li data-l="de"><a href="zwift-apple-health/">Zwift → Apple Health</a></li>
+      <li data-l="en"><a href="wahoo-apple-health/en/">Wahoo → Apple Health</a></li>
+      <li data-l="de"><a href="wahoo-apple-health/">Wahoo → Apple Health</a></li>
+      <li data-l="en"><a href="mywhoosh-apple-health/en/">MyWhoosh → Apple Health</a></li>
+      <li data-l="de"><a href="mywhoosh-apple-health/">MyWhoosh → Apple Health</a></li>
+      <li data-l="en"><a href="hammerhead-karoo-apple-health/en/">Hammerhead Karoo → Apple Health</a></li>
+      <li data-l="de"><a href="hammerhead-karoo-apple-health/">Hammerhead Karoo → Apple Health</a></li>
+      <li data-l="en"><a href="intervals-icu-apple-health/en/">intervals.icu → Apple Health</a></li>
+      <li data-l="de"><a href="intervals-icu-apple-health/">intervals.icu → Apple Health</a></li>
+      <li data-l="en"><a href="fit-file-apple-health/en/">FIT file &amp; Dropbox → Apple Health</a></li>
+      <li data-l="de"><a href="fit-file-apple-health/">FIT-Datei &amp; Dropbox → Apple Health</a></li>
+      <li data-l="en"><a href="apple-health-duplicates/en/">Avoid duplicate workouts</a></li>
+      <li data-l="de"><a href="apple-health-duplicates/">Doppelte Trainings vermeiden</a></li>
+    </ul>
+  </section>
+
+  <section>
     <h2>Open Source</h2>
     <p class="oss"><span data-l="en">FITgap is licensed under the Apache License 2.0. Read it, build it yourself or contribute. The <a href="https://apps.apple.com/app/id6825090575">App Store version</a> is free for 10 activities; its one-time purchase is a convenient way to support development. The name, logo and app icon are not part of the license.</span><span data-l="de">FITgap steht unter der Apache License 2.0. Du kannst den Code lesen, selbst bauen oder mitwirken. Die <a href="https://apps.apple.com/app/id6825090575">App-Store-Version</a> ist für 10 Aktivitäten kostenlos; ihr Einmalkauf ist eine bequeme Möglichkeit, die Entwicklung zu unterstützen. Name, Logo und App-Symbol sind nicht Teil der Lizenz.</span></p>
     <p style="text-align:center"><a class="btn alt" style="margin:0" href="https://github.com/florianwildt/fitgap"><span data-l="en">Source code</span><span data-l="de">Quellcode</span></a></p>
@@ -130,7 +159,7 @@ html[lang=en] span[data-l=en],html[lang=de] span[data-l=de]{display:inline}
 
   <footer>
     <p><span data-l="en">FITgap is an independent app and not affiliated with Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu, Garmin or HealthFit.</span><span data-l="de">FITgap ist eine unabhängige App und steht in keiner Verbindung zu Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu, Garmin oder HealthFit.</span></p>
-    <p>© 2026 Florian Wildt · <a href="https://github.com/florianwildt/fitgap/blob/main/LICENSE">Apache-2.0</a> · <a href="privacy/en/"><span data-l="en">Privacy Policy</span></a><a href="privacy/"><span data-l="de">Datenschutzerklärung</span></a></p>
+    <p>© 2026 Florian Wildt · <a href="https://github.com/florianwildt/fitgap/blob/main/LICENSE">Apache-2.0</a> · <a href="press/en/"><span data-l="en">Press</span></a><a href="press/"><span data-l="de">Presse</span></a> · <a href="privacy/en/"><span data-l="en">Privacy Policy</span></a><a href="privacy/"><span data-l="de">Datenschutzerklärung</span></a></p>
   </footer>
 </div>
 <script>

@@ -21,7 +21,7 @@ Zusatzargumente je nach Kanal: Open Source und ohne Backend (Datenschutz-/Tech-P
 
 | # | Maßnahme | Claude macht | Du machst | Kosten |
 |---|---|---|---|---|
-| 1 | **Store-Seite optimieren (ASO)** | Keywords ohne Doppelungen, Werbetext zum Gratis-Start, Zusatzsprachen für mehr Keywords | Einfügen in App Store Connect, ca. 10 min | 0 € |
+| 1 | **Store-Seite optimieren (ASO)** | Keywords ohne Doppelungen, Werbetexte je Saison ([Store-Texte](Store-Texte%20Vermarktung.md)) | Einfügen in App Store Connect, ca. 10 min | 0 € |
 | 2 | **Bewertungen einholen** | Native Bewertungsabfrage nach erfolgreichem Health-Export (Code, nächstes Release) | nichts | 0 € |
 | 3 | **Website als Suchmaschinen-Einstieg** | Hilfeseiten je Quelle, Sitemap, Metadaten, Presseseite; Commit und Push | optional Search Console bestätigen, ca. 5 min | 0 € |
 | 4 | **Bestehende Fragen beantworten** | Threads zu „Zwift/Wahoo/MyWhoosh → Apple Health“ finden, hilfreiche Antworten entwerfen | Antworten absenden, ca. 15 min/Woche | 0 € |
@@ -34,7 +34,7 @@ Zusatzargumente je nach Kanal: Open Source und ohne Backend (Datenschutz-/Tech-P
 
 - **Keywords entrümpeln:** „FIT“, „Health“ und „Apple“ stehen schon in Name/Untertitel und zählen in den Keywords nicht zusätzlich. Die frei werdenden Bytes bekommen Begriffe, nach denen gesucht wird und die die App wirklich abdeckt, z. B. `Karoo,ELEMNT,Rouvy,Indoor,Training`.
 - **Werbetext** (ohne Review änderbar) zum Start: „Jetzt kostenlos …“; im Dezember auf Jahresstatistik, ab Januar auf Indoor-Saison drehen.
-- **Zusatzsprachen in App Store Connect:** Apple durchsucht je Storefront mehrere Sprachfassungen (z. B. in Deutschland auch Englisch (UK), in den USA auch Spanisch (Mexiko)). Zusätzliche Fassungen liefern weitere 100 Keyword-Bytes. Apple dokumentiert das nicht vollständig; Wirkung über App-Analytics prüfen.
+- **Keine zusätzlichen Sprachfassungen nur für Keywords:** Eine eigene Fassung Englisch (UK) brächte weitere Keyword-Bytes, würde aber in Großbritannien die Keywords der US-Fassung ersetzen. Apple dokumentiert die Zuordnung nicht vollständig; das Risiko für einen wichtigen Radmarkt überwiegt. Weitere Sprachen nur zusammen mit einer echten Übersetzung (Phase 2).
 - **Später (Phase 2):** App-Oberfläche auf Französisch, Spanisch, Italienisch, Niederländisch übersetzen (große Rad- und Zwift-Märkte). Ganz bei Claude, braucht nur ein Release.
 
 ### 2. Bewertungen
@@ -44,7 +44,7 @@ Bewertungen sind für eine neue App der stärkste Ranking- und Vertrauensfaktor.
 ### 3. Website (GitHub Pages)
 
 - Je eine kurze Hilfeseite pro Suchanfrage, DE/EN: „Zwift-Fahrten in Apple Health“, „Wahoo ELEMNT …“, „MyWhoosh …“, „Hammerhead Karoo …“, „intervals.icu …“, „Doppelte Trainings in Apple Health vermeiden“. Jeweils Problem, Lösung in 3 Schritten, Screenshot, App-Store-Link.
-- Technik: `sitemap.xml`, `robots.txt`, strukturierte Daten (`SoftwareApplication`), absolute `og:image`-URL (derzeit relativ, Vorschaubilder in Messengern fehlen dadurch teils).
+- Technik: `sitemap.xml`, strukturierte Daten (`SoftwareApplication`), absolute `og:image`-URL. Eine `robots.txt` wirkt nur im Wurzelverzeichnis der Domain und entfällt; die Sitemap meldest du optional über die Search Console an. Seiten erzeugt [build-guides.py](../../scripts/site/build-guides.py).
 - **Presseseite** `/press/` mit Kurztext, Fakten, Logo, Screenshots, Video.
 - Optional: Google Search Console. Claude legt die Bestätigungsdatei an, du klickst einmal auf „Bestätigen“.
 

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hammerhead-Karoo-Fahrten in Apple Health – vollständig, ohne Duplikate | FITgap</title>
+<meta name="description" content="FITgap lädt die Original-FIT-Dateien deines Hammerhead-Kontos und sichert deine Karoo-Fahrten mit allen Messwerten, Runden und Route in Apple Health. Bereits vorhandene Trainings werden übersprungen.">
+<link rel="canonical" href="https://florianwildt.github.io/fitgap/hammerhead-karoo-apple-health/">
+<link rel="alternate" hreflang="de" href="https://florianwildt.github.io/fitgap/hammerhead-karoo-apple-health/">
+<link rel="alternate" hreflang="en" href="https://florianwildt.github.io/fitgap/hammerhead-karoo-apple-health/en/">
+<link rel="alternate" hreflang="x-default" href="https://florianwildt.github.io/fitgap/hammerhead-karoo-apple-health/en/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hammerhead-Karoo-Fahrten in Apple Health – vollständig, ohne Duplikate">
+<meta property="og:description" content="FITgap lädt die Original-FIT-Dateien deines Hammerhead-Kontos und sichert deine Karoo-Fahrten mit allen Messwerten, Runden und Route in Apple Health. Bereits vorhandene Trainings werden übersprungen.">
+<meta property="og:url" content="https://florianwildt.github.io/fitgap/hammerhead-karoo-apple-health/">
+<meta property="og:image" content="https://florianwildt.github.io/fitgap/assets/header-de.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6825090575">
+<link rel="icon" href="../assets/logo.png">
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--card:#f5f5f7;--accent:#0a5cff;--line:#d2d2d7}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--muted:#a1a1a6;--card:#1c1c1e;--accent:#4d8dff;--line:#38383a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 8px;font-size:15px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--fg)}
+nav .brand img{width:32px;height:32px;border-radius:8px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:32px 0 16px}
+.lead{font-size:clamp(18px,2.2vw,20px);color:var(--muted);margin:0 0 24px}
+h2{font-size:24px;line-height:1.2;margin:40px 0 16px}
+.badge img{display:block;height:48px;width:auto}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;padding:0;list-style:none;margin:0}
+.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:20px;font-weight:600}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;margin-bottom:10px}
+.steps .sub{display:block;font-weight:400;color:var(--muted);font-size:16px;margin-top:4px}
+.split{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media(min-width:700px){.split{grid-template-columns:1fr 240px}}
+.split img{width:100%;height:auto;border-radius:24px;border:1px solid var(--line)}
+ul{padding-left:1.2em}li{margin:6px 0}
+dt{font-weight:600;margin-top:14px}dd{margin:4px 0 0;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.more a{display:inline-block;background:var(--card);border-radius:980px;padding:6px 14px;font-size:15px}
+.facts{width:100%;border-collapse:collapse}.facts th,.facts td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.facts th{width:34%;font-weight:600;padding-right:12px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 40px;color:var(--muted);font-size:14px;text-align:center}
+footer a{color:var(--muted);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="../"><img src="../assets/logo.png" alt="" width="32" height="32">FITgap</a><span><a href="en/" hreflang="en" lang="en">English</a> · <a href="https://github.com/florianwildt/fitgap">GitHub</a></span></nav>
+<h1>Karoo-Fahrten vollständig in Apple Health</h1>
+<p class="lead">FITgap lädt die Original-FIT-Dateien deines Hammerhead-Kontos und sichert deine Karoo-Fahrten mit allen Messwerten, Runden und Route in Apple Health. Bereits vorhandene Trainings werden übersprungen.</p>
+<p><a class="badge" href="https://apps.apple.com/app/id6825090575"><img src="../assets/appstore-badge-de.svg" alt="Laden im App Store" width="120" height="40"></a></p>
+<h2>So geht&#x27;s</h2>
+<ol class="steps">
+<li>FITgap installieren<span class="sub">Kostenlos im App Store. Die ersten 10 Aktivitäten sind mit allen Funktionen frei.</span></li>
+<li>Hammerhead verbinden<span class="sub">Unter „Konten“ › „Hammerhead verbinden“ bei Hammerhead anmelden und lesenden Zugriff auf Aktivitäten erlauben.</span></li>
+<li>Laden<span class="sub">In „Aktivitäten“ die Liste nach unten ziehen. FITgap lädt die Original-FIT-Dateien und speichert sie auf dem iPhone.</span></li>
+<li>In Health sichern<span class="sub">In den Details „In Health sichern“ tippen, mehrere auswählen oder unter „Konten“ „Neue Aktivitäten automatisch sichern“ einschalten. Ältere holst du mit „Alle vergangenen Aktivitäten sichern“ nach.</span></li>
+</ol>
+<div class="split">
+<div>
+<h2>Das landet in Apple Health</h2>
+<ul>
+<li>Herzfrequenz, Leistung, Trittfrequenz und Geschwindigkeit als Messreihen über die ganze Fahrt</li>
+<li>Strecke und Energie im Verlauf, Runden und Pausen</li>
+<li>GPS-Route – auch virtuelle Routen aus Zwift oder MyWhoosh</li>
+<li>Kennzahlen wie Normalized Power, TSS und Intensity Factor als Metadaten</li>
+<li>Bei Läufen und Schwimmen zusätzlich Laufdynamik und Bahnen</li>
+</ul>
+<h2>Gut zu wissen</h2>
+<ul>
+<li>Offizielle Hammerhead-Schnittstelle mit nur lesendem Zugriff.</li>
+<li>Trennen widerruft auch die Freigabe bei Hammerhead. Geladene Dateien bleiben erhalten.</li>
+<li>Alternative: Exportiert dein Karoo in deine Dropbox, lädt FITgap die Dateien auch von dort. <a href="../fit-file-apple-health/">FIT-Dateien und Dropbox</a>.</li>
+</ul>
+</div>
+<img src="../assets/shot-detail-de.png?v=0.3.0" alt="Aktivitätsdetails in FITgap mit Streckenkarte" width="560" height="1217" loading="lazy">
+</div>
+<h2>Häufige Fragen</h2>
+<dl>
+<dt>Was kostet FITgap?</dt><dd>Bis zu 10 Aktivitäten sind kostenlos, mit allen Funktionen. Ein einmaliger In-App-Kauf schaltet beliebig viele frei. Kein Abo.</dd>
+<dt>Was passiert mit meinen Daten?</dt><dd>FITgap hat kein Backend und kein Tracking. Zugangsdaten bleiben im Schlüsselbund, Dateien auf dem iPhone. Der <a href="https://github.com/florianwildt/fitgap">Quellcode</a> ist offen.</dd>
+<dt>Kann ich die App ohne Konto testen?</dt><dd>Ja. Der Demo-Modus zeigt drei Beispielfahrten mit Route und sichert sie probeweise in Apple Health; beim Beenden werden sie dort wieder entfernt.</dd>
+<dt>Welche Voraussetzungen gibt es?</dt><dd>Ein iPhone mit iOS 17 oder neuer.</dd>
+</dl>
+<p><a class="badge" href="https://apps.apple.com/app/id6825090575"><img src="../assets/appstore-badge-de.svg" alt="Laden im App Store" width="120" height="40"></a></p>
+<h2>Weitere Anleitungen</h2>
+<ul class="more">
+<li><a href="../zwift-apple-health/">Zwift → Apple Health</a></li>
+<li><a href="../wahoo-apple-health/">Wahoo → Apple Health</a></li>
+<li><a href="../mywhoosh-apple-health/">MyWhoosh → Apple Health</a></li>
+<li><a href="../intervals-icu-apple-health/">intervals.icu → Apple Health</a></li>
+<li><a href="../fit-file-apple-health/">FIT-Datei &amp; Dropbox → Apple Health</a></li>
+<li><a href="../apple-health-duplicates/">Doppelte Trainings vermeiden</a></li>
+</ul>
+<footer>
+<p>FITgap ist eine unabhängige App und steht in keiner Verbindung zu Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu, Garmin oder HealthFit.</p>
+<p><a href="../">Startseite</a> · <a href="../press/">Presse</a> · <a href="../privacy/">Datenschutz</a> · <a href="https://github.com/florianwildt/fitgap/blob/main/LICENSE">Apache-2.0</a></p>
+</footer>
+</div>
+</body>
+</html>

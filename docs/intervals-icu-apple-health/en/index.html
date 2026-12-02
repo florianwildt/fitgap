@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>intervals.icu to Apple Health – Garmin, COROS, Suunto, Polar as FIT | FITgap</title>
+<meta name="description" content="Through intervals.icu, rides from Garmin, COROS, Suunto, Polar and other devices reach Apple Health too. FITgap downloads the original FIT files through the official API and saves them in full, without duplicates.">
+<link rel="canonical" href="https://florianwildt.github.io/fitgap/intervals-icu-apple-health/en/">
+<link rel="alternate" hreflang="en" href="https://florianwildt.github.io/fitgap/intervals-icu-apple-health/en/">
+<link rel="alternate" hreflang="de" href="https://florianwildt.github.io/fitgap/intervals-icu-apple-health/">
+<link rel="alternate" hreflang="x-default" href="https://florianwildt.github.io/fitgap/intervals-icu-apple-health/en/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="intervals.icu to Apple Health – Garmin, COROS, Suunto, Polar as FIT">
+<meta property="og:description" content="Through intervals.icu, rides from Garmin, COROS, Suunto, Polar and other devices reach Apple Health too. FITgap downloads the original FIT files through the official API and saves them in full, without duplicates.">
+<meta property="og:url" content="https://florianwildt.github.io/fitgap/intervals-icu-apple-health/en/">
+<meta property="og:image" content="https://florianwildt.github.io/fitgap/assets/header-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6825090575">
+<link rel="icon" href="../../assets/logo.png">
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--card:#f5f5f7;--accent:#0a5cff;--line:#d2d2d7}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--muted:#a1a1a6;--card:#1c1c1e;--accent:#4d8dff;--line:#38383a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 8px;font-size:15px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--fg)}
+nav .brand img{width:32px;height:32px;border-radius:8px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:32px 0 16px}
+.lead{font-size:clamp(18px,2.2vw,20px);color:var(--muted);margin:0 0 24px}
+h2{font-size:24px;line-height:1.2;margin:40px 0 16px}
+.badge img{display:block;height:48px;width:auto}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;padding:0;list-style:none;margin:0}
+.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:20px;font-weight:600}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;margin-bottom:10px}
+.steps .sub{display:block;font-weight:400;color:var(--muted);font-size:16px;margin-top:4px}
+.split{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media(min-width:700px){.split{grid-template-columns:1fr 240px}}
+.split img{width:100%;height:auto;border-radius:24px;border:1px solid var(--line)}
+ul{padding-left:1.2em}li{margin:6px 0}
+dt{font-weight:600;margin-top:14px}dd{margin:4px 0 0;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.more a{display:inline-block;background:var(--card);border-radius:980px;padding:6px 14px;font-size:15px}
+.facts{width:100%;border-collapse:collapse}.facts th,.facts td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.facts th{width:34%;font-weight:600;padding-right:12px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 40px;color:var(--muted);font-size:14px;text-align:center}
+footer a{color:var(--muted);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="../../"><img src="../../assets/logo.png" alt="" width="32" height="32">FITgap</a><span><a href="../" hreflang="de" lang="de">Deutsch</a> · <a href="https://github.com/florianwildt/fitgap">GitHub</a></span></nav>
+<h1>From intervals.icu, complete in Apple Health</h1>
+<p class="lead">Through intervals.icu, rides from Garmin, COROS, Suunto, Polar and other devices reach Apple Health too. FITgap downloads the original FIT files through the official API and saves them in full, without duplicates.</p>
+<p><a class="badge" href="https://apps.apple.com/app/id6825090575"><img src="../../assets/appstore-badge-en.svg" alt="Download on the App Store" width="120" height="40"></a></p>
+<h2>How it works</h2>
+<ol class="steps">
+<li>Install FITgap<span class="sub">Free on the App Store. Your first 10 activities are free with every feature.</span></li>
+<li>Connect intervals.icu<span class="sub">In intervals.icu, copy your API key and athlete ID from Settings › Developer Settings and enter them in FITgap under “Accounts” › “Connect intervals.icu”.</span></li>
+<li>Download<span class="sub">Pull down the list in “Activities”. FITgap fetches the original FIT files and stores them on your iPhone.</span></li>
+<li>Save to Health<span class="sub">Tap “Save to Health” in the details, select several, or turn on “Save New Activities Automatically” in “Accounts”. Catch up on older ones with “Save All Past Activities”.</span></li>
+</ol>
+<div class="split">
+<div>
+<h2>What ends up in Apple Health</h2>
+<ul>
+<li>Heart rate, power, cadence and speed as samples across the whole ride</li>
+<li>Distance and energy over time, laps and pauses</li>
+<li>GPS route – including virtual routes from Zwift or MyWhoosh</li>
+<li>Metrics such as Normalized Power, TSS and Intensity Factor as metadata</li>
+<li>For runs and swims also running dynamics and swim lengths</li>
+</ul>
+<h2>Good to know</h2>
+<ul>
+<li>FITgap loads activities whose original file is a FIT. Activities imported from Strava and GPX or TCX files are skipped.</li>
+<li>The API key does not expire. Generating a new one in intervals.icu ends FITgap's access.</li>
+<li>If the same ride also comes from Wahoo, Zwift or another source, only the most complete copy counts. <a href="../../apple-health-duplicates/en/">Duplicate check</a>.</li>
+</ul>
+</div>
+<img src="../../assets/shot-detail-en.png?v=0.3.0" alt="Activity details in FITgap with route map" width="560" height="1217" loading="lazy">
+</div>
+<h2>Questions</h2>
+<dl>
+<dt>What does FITgap cost?</dt><dd>Up to 10 activities are free, with every feature. A one-time in-app purchase unlocks any number. No subscription.</dd>
+<dt>What happens to my data?</dt><dd>FITgap has no backend and no tracking. Credentials stay in your keychain, files on your iPhone. The <a href="https://github.com/florianwildt/fitgap">source code</a> is open.</dd>
+<dt>Can I try it without an account?</dt><dd>Yes. Demo mode shows three sample rides with routes and saves them to Apple Health as a trial; ending the demo removes them again.</dd>
+<dt>What do I need?</dt><dd>An iPhone with iOS 17 or later.</dd>
+</dl>
+<p><a class="badge" href="https://apps.apple.com/app/id6825090575"><img src="../../assets/appstore-badge-en.svg" alt="Download on the App Store" width="120" height="40"></a></p>
+<h2>More guides</h2>
+<ul class="more">
+<li><a href="../../zwift-apple-health/en/">Zwift → Apple Health</a></li>
+<li><a href="../../wahoo-apple-health/en/">Wahoo → Apple Health</a></li>
+<li><a href="../../mywhoosh-apple-health/en/">MyWhoosh → Apple Health</a></li>
+<li><a href="../../hammerhead-karoo-apple-health/en/">Hammerhead Karoo → Apple Health</a></li>
+<li><a href="../../fit-file-apple-health/en/">FIT file &amp; Dropbox → Apple Health</a></li>
+<li><a href="../../apple-health-duplicates/en/">Avoid duplicate workouts</a></li>
+</ul>
+<footer>
+<p>FITgap is an independent app and not affiliated with Wahoo, Zwift, MyWhoosh, Hammerhead, Dropbox, intervals.icu, Garmin or HealthFit.</p>
+<p><a href="../../">Home</a> · <a href="../../press/en/">Press</a> · <a href="../../privacy/en/">Privacy</a> · <a href="https://github.com/florianwildt/fitgap/blob/main/LICENSE">Apache-2.0</a></p>
+</footer>
+</div>
+</body>
+</html>
