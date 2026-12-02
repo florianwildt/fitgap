@@ -55,7 +55,7 @@ TEXT = {
 }
 MAP_SCENES = {'list', 'import', 'photos', 'map'}
 
-# (caption, recording, [(start, end[, hold before, hold after]) in recording seconds]) or (still, seconds).
+# (caption, recording, [(start, end[, hold before, hold after]) in recording seconds][, options]) or (still, seconds).
 # Holds repeat the first or last frame of a segment so viewers can read the caption and follow each step.
 SCENES = {
     'youtube': [
@@ -66,7 +66,8 @@ SCENES = {
         ('photos', '04-fotos', [(0, 1.6, 1.0, 1.0), (7.7, 9.3, 0, 1.2)]),
         ('map', '04-fotos', [(12.8, 14.6, 0.4, 0.4), (19.45, 20.9, 0, 0.8), (25.5, 27.2, 0, 1.2), (31.95, 33.5, 0, 1.5)]),
         ('health', '05-health', [(6.4, 8.7, 0.4, 0.8), (18.75, 19.6, 0, 1.6)]),
-        ('stats', '07-statistik', [(3.6, 6.2, 0.5, 1.5), (11.75, 15.0, 0, 1.5), (22.15, 25.6, 0, 2.0)]),
+        ('stats', '07-statistik', [(3.6, 6.2, 0.5, 1.5), (11.75, 15.0, 0, 1.2), (22.15, 25.0, 0, 1.0),
+                                   ('07b-bestwerte', 0, 3.1, 0, 2.8)], {'pan': (15.6, 1.2)}),
         ('end', 5.0),
     ],
     'appstore': [
@@ -102,27 +103,35 @@ def encode_args(out):
     return ['-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', str(FPS), str(out)]
 
 
-def app_clip(out, fmt, lang, caption, rec, segments, build):
-    segments = [tuple(seg) + (0, 0)[len(seg) - 2:] for seg in segments]
+def app_clip(out, fmt, lang, caption, rec, segments, build, pan=None):
+    """pan=(start, seconds): from that scene time on, move the visible part of the screen down to its bottom edge."""
+    # A segment may start with another recording's name: ('07b-bestwerte', start, end, ...).
+    segments = [(seg if isinstance(seg[0], str) else (rec, *seg)) for seg in segments]
+    segments = [tuple(seg) + (0, 0)[len(seg) - 3:] for seg in segments]
+    recs = list(dict.fromkeys(seg[0] for seg in segments))
     f = FORMATS[fmt]
     sx, vis = (f['W'] - f['sw']) // 2, f['H'] - f['sy']
-    duration = sum(e - s + pre + post for s, e, pre, post in segments)
+    duration = sum(e - s + pre + post for _, s, e, pre, post in segments)
     head, sub = TEXT[lang][caption]
     cap = build / f'{fmt}-cap-{caption}.png'
     still(cap, fmt, lang, kind='caption', head=head, sub=sub, top=f['sy'] - f['b'],
           **({'note': OSM[lang]} if caption.split('_')[0] in MAP_SCENES else {}))
     # The recordings have a variable frame rate (a still screen writes no frames): make it constant before trimming.
-    parts = f'[0:v]fps={FPS},split={len(segments)}' + ''.join(f'[a{i}]' for i in range(len(segments))) + ';'
+    parts = ''
+    for k, r in enumerate(recs):
+        own = [i for i, seg in enumerate(segments) if seg[0] == r]
+        parts += f'[{k + 3}:v]fps={FPS},split={len(own)}' + ''.join(f'[a{i}]' for i in own) + ';'
     parts += ''.join(f'[a{i}]trim={s}:{e},setpts=PTS-STARTPTS,tpad=start_mode=clone:start_duration={pre}:'
-                     f'stop_mode=clone:stop_duration={post}[s{i}];' for i, (s, e, pre, post) in enumerate(segments))
+                     f'stop_mode=clone:stop_duration={post}[s{i}];' for i, (_, s, e, pre, post) in enumerate(segments))
+    y = f"'(ih-oh)*(1-cos(PI*clip((t-{pan[0]})/{pan[1]},0,1)))/2'" if pan else 0
     chain = (parts + ''.join(f'[s{i}]' for i in range(len(segments))) + f'concat=n={len(segments)}:v=1:a=0,'
-             f'scale={f["sw"]}:-2,crop={f["sw"]}:{vis}:0:0,format=rgba[scr];'
-             f'[2:v]crop={f["sw"]}:{vis}:{sx}:{f["sy"]},format=gray[m];[scr][m]alphamerge[sa];'
-             f'[1:v][sa]overlay={sx}:{f["sy"]}[v1];[v1][3:v]overlay,format=yuv420p[v]')
+             f'scale={f["sw"]}:-2,crop={f["sw"]}:{vis}:0:{y},format=rgba[scr];'
+             f'[1:v]crop={f["sw"]}:{vis}:{sx}:{f["sy"]},format=gray[m];[scr][m]alphamerge[sa];'
+             f'[0:v][sa]overlay={sx}:{f["sy"]}[v1];[v1][2:v]overlay,format=yuv420p[v]')
     loop = lambda p: ['-loop', '1', '-t', f'{duration:.3f}', '-i', str(p)]
-    run(['ffmpeg', '-v', 'error', '-y', '-i', str(CACHE / f'raw/{lang}/{rec}.mov'), *loop(build / f'{fmt}-bg.png'),
-         *loop(build / f'{fmt}-mask.png'), *loop(cap), '-filter_complex', chain, '-map', '[v]', '-t', f'{duration:.3f}',
-         *encode_args(out)])
+    run(['ffmpeg', '-v', 'error', '-y', *loop(build / f'{fmt}-bg.png'), *loop(build / f'{fmt}-mask.png'), *loop(cap),
+         *[a for r in recs for a in ('-i', str(CACHE / f'raw/{lang}/{r}.mov'))], '-filter_complex', chain, '-map', '[v]',
+         '-t', f'{duration:.3f}', *encode_args(out)])
     return duration
 
 
@@ -163,7 +172,7 @@ def make(fmt, lang):
         elif len(scene) == 2:
             durations.append(still_clip(out, fmt, lang, scene[0], scene[1], build))
         else:
-            durations.append(app_clip(out, fmt, lang, *scene, build))
+            durations.append(app_clip(out, fmt, lang, *scene[:3], build, **(scene[3] if len(scene) > 3 else {})))
         clips.append(out)
     # Cross-fade the clips one after another and add a silent stereo track (music comes later).
     inputs = [a for c in clips for a in ('-i', str(c))]
