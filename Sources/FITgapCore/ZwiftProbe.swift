@@ -72,8 +72,22 @@ public final class ZwiftProbe: Sendable {
             .sorted { $0.key < $1.key }
             .map { $0.key + "=" + $0.value.addingPercentEncoding(withAllowedCharacters: allowed)! }
             .joined(separator: "&").data(using: .utf8)
-        let token: TokenResponse = try decode(await send(request))
+        let (data, response) = try await session.data(for: request)
+        guard let status = (response as? HTTPURLResponse)?.statusCode else { throw ProbeError.invalidResponse }
+        // A refused password sign-in answers 400 or 401; a refused refresh still means the session expired.
+        if previous == nil, status == 400 || status == 401 { throw Self.rejected(data, status: status) }
+        guard status == 200 else { throw ProbeError.http(status) }
+        let token: TokenResponse = try decode(data)
         return try token.credentials(previous: previous)
+    }
+
+    /// OAuth error answer: `error` code and `error_description`; other fields only by name.
+    static func rejected(_ data: Data, status: Int) -> LoginRejected {
+        let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        let code = (object["error"] as? String).flatMap { $0.range(of: "^[a-z_]{1,40}$", options: .regularExpression) != nil ? $0 : nil }
+        let description = object["error_description"] as? String
+        let reason = [code, description].compactMap { $0 }.joined(separator: ": ")
+        return LoginRejected(.zwift, reason: reason, detail: "HTTP \(status) {\(object.keys.sorted().joined(separator: ", "))}")
     }
 
     public func activities(token: String) async throws -> [ZwiftActivity] {

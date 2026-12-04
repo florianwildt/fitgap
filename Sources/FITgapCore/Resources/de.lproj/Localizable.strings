@@ -37,5 +37,5 @@
 "„%@“ konnte nicht gelesen werden. Es wurde nichts importiert." = "„%@“ konnte nicht gelesen werden. Es wurde nichts importiert.";
 "Im Demo-Modus können keine Dateien importiert werden. Beende zuerst die Demo." = "Im Demo-Modus können keine Dateien importiert werden. Beende zuerst die Demo.";
 "intervals.icu hat Athleten-ID oder API-Key abgelehnt. Bitte beides in den Developer Settings prüfen." = "intervals.icu hat Athleten-ID oder API-Key abgelehnt. Bitte beides in den Developer Settings prüfen.";
-"MyWhoosh hat die Anmeldung abgelehnt." = "MyWhoosh hat die Anmeldung abgelehnt.";
-"MyWhoosh hat die Anmeldung abgelehnt: %@" = "MyWhoosh hat die Anmeldung abgelehnt: %@";
+"%@ hat die Anmeldung abgelehnt." = "%@ hat die Anmeldung abgelehnt.";
+"%@ hat die Anmeldung abgelehnt: %@" = "%1$@ hat die Anmeldung abgelehnt: %2$@";

@@ -63,6 +63,32 @@ public enum AccountError: Error, LocalizedError {
     }
 }
 
+/// The provider refused the sign-in itself; no session existed yet. Expired sessions stay `AccountError.reconnect`.
+public struct LoginRejected: Error, LocalizedError, Sendable {
+    public let source: Source
+    /// Reason text from the provider on one line, at most 200 characters; nil when none was sent.
+    public let reason: String?
+    /// Status and field names of the answer for the diagnostics log, never values.
+    public let detail: String
+
+    public init(_ source: Source, reason: String?, detail: String) {
+        self.source = source
+        let words = reason?.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        self.reason = words.flatMap { $0.isEmpty ? nil : String($0.prefix(200)) }
+        self.detail = detail
+    }
+
+    public var errorDescription: String? {
+        guard let reason else { return String(localized: "\(source.title) hat die Anmeldung abgelehnt.", bundle: .module) }
+        return String(localized: "\(source.title) hat die Anmeldung abgelehnt: \(reason)", bundle: .module)
+    }
+
+    /// Line for the diagnostics log.
+    public var diagnostic: String {
+        "\(source.title) login rejected · reason: \(reason.map { "\"\($0)\"" } ?? "none") · response: \(detail)"
+    }
+}
+
 public struct CredentialStore {
     private let service: String
     public init(service: String = "org.fitgap.tokens") { self.service = service }

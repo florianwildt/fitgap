@@ -79,10 +79,11 @@ import Testing
     let object = try #require(try JSONSerialization.jsonObject(with: Data(#"""
     {"Success":false,"Message":"  Account is\n logged in elsewhere ","WhooshId":"secret-id","AccessToken":"secret-token"}
     """#.utf8)) as? [String: Any])
-    let error = MyWhooshLoginRejected(object)
+    let error = MyWhooshProbe.rejected(object)
     #expect(error.reason == "Account is logged in elsewhere")
     #expect(error.diagnostic.contains("Account is logged in elsewhere"))
     #expect(error.diagnostic.contains("WhooshId: string"))
     #expect(!error.diagnostic.contains("secret"))
-    #expect(MyWhooshLoginRejected(["Success": false]).reason == nil)
+    #expect(MyWhooshProbe.rejected(["Success": false]).reason == nil)
+    #expect(error.localizedDescription.hasPrefix("MyWhoosh "))
 }

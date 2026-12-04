@@ -85,31 +85,6 @@ public struct MyWhooshSession: Sendable {
     }
 }
 
-/// MyWhoosh answered the sign-in with `Success = false`; the login itself was refused, no session existed yet.
-public struct MyWhooshLoginRejected: Error, LocalizedError, Sendable {
-    /// Reason text from MyWhoosh on one line, at most 200 characters; nil when none was sent.
-    public let reason: String?
-    /// Field names and value types of the answer, never values.
-    public let shape: String
-
-    init(_ object: [String: Any]) {
-        let words = text(field(object, ["message", "errormessage", "error"]))?
-            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        reason = words.flatMap { $0.isEmpty ? nil : String($0.prefix(200)) }
-        shape = MyWhooshProbe.shape(object, depth: 3)
-    }
-
-    public var errorDescription: String? {
-        guard let reason else { return String(localized: "MyWhoosh hat die Anmeldung abgelehnt.", bundle: .module) }
-        return String(localized: "MyWhoosh hat die Anmeldung abgelehnt: \(reason)", bundle: .module)
-    }
-
-    /// Line for the diagnostics log.
-    public var diagnostic: String {
-        "MyWhoosh login rejected · reason: \(reason.map { "\"\($0)\"" } ?? "none") · response: \(shape)"
-    }
-}
-
 public struct MyWhooshPage: Sendable {
     /// nil when no activity list was found in the response.
     public let activities: [MyWhooshActivity]?
@@ -150,12 +125,17 @@ public final class MyWhooshProbe: Sendable {
         guard let object = try JSONSerialization.jsonObject(with: await send(request)) as? [String: Any]
         else { throw ProbeError.invalidResponse }
         // The service reports rejected sign-ins with HTTP 200 and Success = false.
-        guard field(object, ["success"]) as? Bool != false else { throw MyWhooshLoginRejected(object) }
+        guard field(object, ["success"]) as? Bool != false else { throw Self.rejected(object) }
         guard let token = text(field(object, ["accesstoken"])), let whooshID = text(field(object, ["whooshid"])) else {
             Self.log.error("MyWhoosh login without token: \(Self.shape(object, depth: 3), privacy: .public)")
             throw ProbeError.invalidResponse
         }
         return MyWhooshSession(token: token, whooshID: whooshID)
+    }
+
+    static func rejected(_ object: [String: Any]) -> LoginRejected {
+        LoginRejected(.mywhoosh, reason: text(field(object, ["message", "errormessage", "error"])),
+                      detail: "HTTP 200 " + shape(object, depth: 3))
     }
 
     public func page(_ number: Int, limit: Int = 20, session: MyWhooshSession) async throws -> MyWhooshPage {

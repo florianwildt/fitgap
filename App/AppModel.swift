@@ -1123,7 +1123,7 @@ final class AppModel: ObservableObject {
     /// User-facing text for an error; also writes the error to the diagnostics log.
     static func message(_ error: Error) -> String {
         StartupLog.mark("error: \(diagnostic(error))")
-        if let error = error as? MyWhooshLoginRejected { return error.localizedDescription }
+        if let error = error as? LoginRejected { return error.localizedDescription }
         if let error = error as? ProbeError {
             if case .http(401) = error { return AccountError.reconnect.localizedDescription }
             return error.localizedDescription
@@ -1150,7 +1150,7 @@ extension AppModel {
     /// Error type and case for the diagnostics log. System errors only by domain and code,
     /// since their descriptions can carry request URLs or file paths.
     nonisolated static func diagnostic(_ error: Error) -> String {
-        if let error = error as? MyWhooshLoginRejected { return error.diagnostic }
+        if let error = error as? LoginRejected { return error.diagnostic }
         let style = Mirror(reflecting: error).displayStyle
         if !(error is URLError), !(error is CocoaError), !(error is HKError), style == .enum || style == .struct {
             return String(String(reflecting: error).prefix(300))
