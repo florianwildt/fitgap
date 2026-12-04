@@ -1,9 +1,9 @@
 """Cut the app video from the simulator scenes (record.sh) into the YouTube Short and the App Store preview.
 
-Usage: python3 scripts/video/cut.py <de|en> [youtube|appstore ...]
+Usage: python3 scripts/video/cut.py <de|en> [youtube|appstore ...] [--reuse]   (--reuse keeps scene clips already built)
 Input:  .local/video/raw/<lang>/*.mov (simctl recordings, variable frame rate)
 Output: .local/video/out/FITgap-<lang>-<format>.mp4; stills and scene clips in .local/video/build/<lang>/
-Needs ffmpeg and Google Chrome (stills from overlay.html). Segment times refer to the current takes; after a
+Needs ffmpeg and Google Chrome (stills from overlay.html); the music comes from make-music.py. Segment times refer to the current takes; after a
 new take, read them again from the recording (e.g. ffmpeg freezedetect) and update SCENES.
 """
 import subprocess
@@ -168,7 +168,7 @@ def intro_clip(out, fmt, lang, seconds, build):
     return count / FPS
 
 
-def make(fmt, lang):
+def make(fmt, lang, reuse=False):
     build = CACHE / f'build/{lang}'
     build.mkdir(parents=True, exist_ok=True)
     still(build / f'{fmt}-bg.png', fmt, lang, kind='bg')
@@ -176,14 +176,17 @@ def make(fmt, lang):
     clips, durations = [], []
     for i, scene in enumerate(SCENES[fmt]):
         out = build / f'{fmt}-{i:02d}-{scene[0]}.mp4'
-        if scene[0] == 'intro':
+        if reuse and out.exists():  # keep a scene rendered before (e.g. after a change to the music only)
+            durations.append(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
+                                                   'csv=p=0', str(out)], capture_output=True, text=True).stdout))
+        elif scene[0] == 'intro':
             durations.append(intro_clip(out, fmt, lang, scene[1], build))
         elif len(scene) == 2:
             durations.append(still_clip(out, fmt, lang, scene[0], scene[1], build))
         else:
             durations.append(app_clip(out, fmt, lang, *scene[:3], build, **(scene[3] if len(scene) > 3 else {})))
         clips.append(out)
-    # Cross-fade the clips one after another and add a silent stereo track (music comes later).
+    # Cross-fade the clips one after another and lay the generated music underneath (make-music.py).
     inputs = [a for c in clips for a in ('-i', str(c))]
     graph, last, offset = '', '[0:v]', 0.0
     for i in range(1, len(clips)):
@@ -191,15 +194,21 @@ def make(fmt, lang):
         graph += f'{last}[{i}:v]xfade=transition=fade:duration={XFADE}:offset={offset:.3f}[x{i}];'
         last = f'[x{i}]'
     total = sum(durations) - XFADE * (len(clips) - 1)
+    starts = [sum(durations[:i]) - XFADE * i for i in range(len(clips))]
+    names = [scene[0] for scene in SCENES[fmt]]
+    drop = f'{starts[1] + XFADE / 2:.3f}' if names[0] == 'intro' else '-'  # beat starts with the first app scene
+    music = build / f'{fmt}-music.wav'
+    run([sys.executable, str(ROOT / 'scripts/video/make-music.py'), str(music), f'{total:.3f}', drop,
+         *([f'{starts[-1]:.3f}'] if names[-1] == 'end' else [])])
     final = CACHE / f'out/FITgap-{lang}-{fmt}.mp4'
     final.parent.mkdir(exist_ok=True)
-    run(['ffmpeg', '-v', 'error', '-y', *inputs, '-f', 'lavfi', '-t', f'{total:.3f}', '-i', 'anullsrc=r=48000:cl=stereo',
-         '-filter_complex', graph.rstrip(';'), '-map', last, '-map', f'{len(clips)}:a', '-c:a', 'aac', '-b:a', '256k',
-         '-shortest', '-movflags', '+faststart', *encode_args(final)])
+    graph += f'[{len(clips)}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[a]'
+    run(['ffmpeg', '-v', 'error', '-y', *inputs, '-i', str(music), '-filter_complex', graph, '-map', last, '-map', '[a]',
+         '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', *encode_args(final)])
     print(f'{final.relative_to(ROOT)}  {total:.1f} s')
 
 
 if __name__ == '__main__':
-    lang = sys.argv[1]
-    for fmt in sys.argv[2:] or FORMATS:
-        make(fmt, lang)
+    args = [a for a in sys.argv[1:] if a != '--reuse']
+    for fmt in args[1:] or FORMATS:
+        make(fmt, args[0], reuse='--reuse' in sys.argv)

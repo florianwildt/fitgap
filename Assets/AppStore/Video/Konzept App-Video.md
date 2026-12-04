@@ -62,13 +62,13 @@ Alle Schritte sind Skripte in [`scripts/video/`](../../../scripts/video/); Zwisc
 1. **Daten:** ausschließlich synthetische Fahrten, keine persönlichen Daten. [`rides.py`](../../../scripts/video/rides.py) legt Orte, Daten und Quellen fest (15 Fahrten weltweit, Vorjahresfahrten, ein Duplikat über Dropbox, eine Importdatei, Zwift-Fahrten in Watopia); [`fetch-routes.py`](../../../scripts/video/fetch-routes.py) holt die Straßenführung per OpenStreetMap-Routing (OSRM), [`generate-library.py`](../../../scripts/video/generate-library.py) schreibt daraus FIT-Dateien und die App-Bibliothek. Routen © OpenStreetMap-Mitwirkende (ODbL); der Hinweis steht in den Karten-Szenen und auf der Endkarte.
 2. **Fotos:** frei nutzbare Unsplash-Bilder (Unsplash-Lizenz), [`make-photos.py`](../../../scripts/video/make-photos.py) gibt ihnen Aufnahmezeit und Ort der jeweiligen Fahrt.
 3. **Simulator:** [`seed-simulator.sh`](../../../scripts/video/seed-simulator.sh) `de|en` richtet ein eigenes Gerät ein (Sprache, Statusleiste 9:41, App, Bibliothek, Importdatei, Fotos); Health-Zugriff einmal in der App erlauben. [`record.sh`](../../../scripts/video/record.sh) nimmt je Szene einen Clip auf.
-4. **Schnitt:** [`cut.py`](../../../scripts/video/cut.py) `de|en` rendert Hintergrund, Einblendungen, Einstieg und Endkarte aus [`overlay.html`](../../../scripts/video/overlay.html) mit headless Chrome und schneidet mit `ffmpeg` beide Fassungen (H.264, 30 fps, stille AAC-Stereospur bis zur Musikwahl). Nach einer neuen Aufnahme die Abschnittszeiten in `SCENES` anpassen.
+4. **Schnitt:** [`cut.py`](../../../scripts/video/cut.py) `de|en` rendert Hintergrund, Einblendungen, Einstieg und Endkarte aus [`overlay.html`](../../../scripts/video/overlay.html) mit headless Chrome und schneidet mit `ffmpeg` beide Fassungen (H.264, 30 fps, AAC-Stereo 48 kHz, Musik auf −16 LUFS normiert). Nach einer neuen Aufnahme die Abschnittszeiten in `SCENES` anpassen.
+4a. **Musik:** eigene Komposition, per [`make-music.py`](../../../scripts/video/make-music.py) synthetisiert (keine Samples, keine Fremdmusik, daher keine Lizenzfrage): Am – F – C – G, ca. 113 BPM; in der YouTube-Fassung setzt der Beat mit der ersten App-Szene ein, auf der Endkarte klingt ein Schlussakkord aus. `cut.py` erzeugt sie passend zur Schnittlänge.
 5. **Ablage** der fertigen Videos im Release-Ordner der Version, mit der sie hochgeladen werden: `Releases/<Version>/Video/`.
 6. Upload nach App Store Connect und YouTube durch dich.
 
 ## Offene Punkte
 
-- Musik auswählen (Tonspur ist noch stumm).
 - Englische Fassung nach Freigabe der deutschen aufnehmen und schneiden.
 
 ## Kosten
