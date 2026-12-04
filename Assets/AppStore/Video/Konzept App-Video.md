@@ -53,7 +53,7 @@ Liste, Datenquellen, Fotos, Apple Health und Statistik gekürzt, ohne Einstieg, 
 - Texte im Stil der vorhandenen Vorschaubilder: blauer Marken-Verlauf, Schrift und Farben aus [`preview-source.html`](../../Brand/preview-source.html); Einblendung oben, App-Aufnahme darunter, ruhige Überblendungen (0,4 s), kein Zoom-Gewackel.
 - Hell-Modus als Standard; eine kurze Dunkel-Szene ist möglich, aber nicht nötig.
 - Anbieternamen nur als Text wie in der App, keine fremden Logos.
-- Musik: ruhiger, lizenzfreier Track, der ausdrücklich für App Store **und** YouTube genutzt werden darf (z. B. Soundtracks aus iMovie/GarageBand, kostenlos). Lautstärke so, dass das Video auch ohne Ton funktioniert.
+- Musik: eigene, synthetisierte Komposition (siehe Produktion), für App Store und YouTube ohne Lizenzfrage. Das Video funktioniert auch ohne Ton.
 
 ## Aufnahme und Produktion
 
@@ -73,4 +73,4 @@ Alle Schritte sind Skripte in [`scripts/video/`](../../../scripts/video/); Zwisc
 
 ## Kosten
 
-Keine, wenn Musik aus iMovie/GarageBand oder der YouTube-Audio-Mediathek (Lizenz für App Store prüfen) und `ffmpeg` genutzt werden. Kostenpflichtig wären nur Kaufmusik, ein Sprecher oder Schnittsoftware wie Final Cut Pro – alles nicht nötig.
+Keine: eigene Musik per Skript, Schnitt mit `ffmpeg`. Kostenpflichtig wären nur Kaufmusik, ein Sprecher oder Schnittsoftware wie Final Cut Pro – alles nicht nötig.
