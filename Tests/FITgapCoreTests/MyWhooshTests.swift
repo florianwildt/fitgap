@@ -74,3 +74,15 @@ import Testing
     let fit = Data([14, 0x20, 0, 0, 10, 0, 0, 0] + Array(".FIT".utf8) + [0, 0, 1, 2])
     #expect(MyWhooshProbe.describe(fit) == "16 bytes, fit, signature 0e200000, header 14, declared 26 bytes")
 }
+
+@Test func myWhooshRejectedLoginKeepsReasonAndOnlyFieldNames() throws {
+    let object = try #require(try JSONSerialization.jsonObject(with: Data(#"""
+    {"Success":false,"Message":"  Account is\n logged in elsewhere ","WhooshId":"secret-id","AccessToken":"secret-token"}
+    """#.utf8)) as? [String: Any])
+    let error = MyWhooshLoginRejected(object)
+    #expect(error.reason == "Account is logged in elsewhere")
+    #expect(error.diagnostic.contains("Account is logged in elsewhere"))
+    #expect(error.diagnostic.contains("WhooshId: string"))
+    #expect(!error.diagnostic.contains("secret"))
+    #expect(MyWhooshLoginRejected(["Success": false]).reason == nil)
+}

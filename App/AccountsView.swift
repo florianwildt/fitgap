@@ -71,7 +71,7 @@ struct AccountsView: View {
                     }
                 }
                 if let error = model.errorMessage {
-                    Section("Hinweis") { Text(error); Button("OK") { model.errorMessage = nil } }
+                    Section("Hinweis") { Text(error); ShareDiagnosticsLog(); Button("OK") { model.errorMessage = nil } }
                 }
                 Section("Karte") {
                     Picker("Kartentyp", selection: $mapAppearance) {
@@ -89,10 +89,7 @@ struct AccountsView: View {
                     .tint(.blue)
                     .accessibilityIdentifier("privacy-policy")
                 }
-                Section("Diagnose") {
-                    ShareLink(item: StartupLog.file) { Label("Startprotokoll teilen", systemImage: "doc.text.magnifyingglass") }
-                        .accessibilityIdentifier("share-startup-log")
-                }
+                Section("Diagnose") { ShareDiagnosticsLog() }
             }
             .safeAreaInset(edge: .bottom) { DemoIndicator(enabled: model.isDemo) }
             .navigationTitle("Konten")
@@ -105,6 +102,14 @@ struct AccountsView: View {
                 Text("Aktivitäten, für die Health bereits ein Training enthält, werden übersprungen. Ein unterbrochener Export wird beim nächsten Öffnen fortgesetzt.")
             }
         }
+    }
+}
+
+/// Hands the local diagnostics log to the share sheet; it never leaves the device otherwise.
+private struct ShareDiagnosticsLog: View {
+    var body: some View {
+        ShareLink(item: StartupLog.file) { Label("Diagnoseprotokoll teilen", systemImage: "doc.text.magnifyingglass") }
+            .accessibilityIdentifier("share-diagnostics-log")
     }
 }
 
@@ -146,7 +151,7 @@ private struct SourceAccountView: View {
             }
             if model.busy { Section { HStack { ProgressView(); Text(model.progress) }; Button("Abbrechen") { model.cancel() } } }
             if let error = model.errorMessage {
-                Section("Hinweis") { Text(error); Button("OK") { model.errorMessage = nil } }
+                Section("Hinweis") { Text(error); ShareDiagnosticsLog(); Button("OK") { model.errorMessage = nil } }
             }
         }
         .navigationTitle(source.title)

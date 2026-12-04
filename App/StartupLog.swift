@@ -2,12 +2,13 @@ import Foundation
 import os
 import UIKit
 
-/// Launch timings under subsystem org.fitgap.app, category Startup.
+/// Launch timings, connection and sync results and shown errors under subsystem org.fitgap.app, category Startup.
 /// Read them in Console.app (filter `category:Startup`) or as signpost intervals in Instruments.
-/// The same lines go to `file`, which Accounts can share; it keeps the last launches.
+/// The same lines go to `file`, the diagnostics log Accounts can share; it keeps the last launches.
+/// Never write tokens, passwords or activity content here.
 enum StartupLog {
-    static let file = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("FITgap-Startprotokoll.txt")
+    private static let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    static let file = caches.appendingPathComponent("FITgap-Diagnoseprotokoll.txt")
     private static let writer = DispatchQueue(label: "org.fitgap.startup-log", qos: .utility)
     private static let maxBytes = 256 * 1024
 
@@ -34,6 +35,8 @@ enum StartupLog {
         let model = withUnsafeBytes(of: system.machine) { String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self) }
         let header = "\n=== Start \(processStart.formatted(.iso8601)) · FITgap \(version) (\(build)) · \(model) · iOS \(UIDevice.current.systemVersion)\n"
         writer.async {
+            // Earlier versions wrote the same lines under this name.
+            try? FileManager.default.removeItem(at: caches.appendingPathComponent("FITgap-Startprotokoll.txt"))
             if let size = try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int, size > maxBytes,
                let data = try? Data(contentsOf: file) {
                 try? data.suffix(maxBytes / 2).write(to: file, options: .atomic)

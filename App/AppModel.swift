@@ -1056,6 +1056,7 @@ final class AppModel: ObservableObject {
         retryTask?.cancel()
         manuallyCancelled = false
         busy = true; progress = label; errorMessage = nil
+        StartupLog.mark("begin: \(label)")
         resumeOnExpiration = resume
         if resume != nil {
             backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "FITgap-Sync") { [weak self] in
@@ -1078,8 +1079,8 @@ final class AppModel: ObservableObject {
                 busy = false; progress = ""; task = nil
                 if !continueInterrupted(), !manuallyCancelled { scheduleRetry() }
             }
-            do { try await operation() }
-            catch is CancellationError { }
+            do { try await operation(); StartupLog.mark("\(Task.isCancelled ? "cancelled" : "done"): \(label)") }
+            catch is CancellationError { StartupLog.mark("cancelled: \(label)") }
             catch {
                 guard !Task.isCancelled else { return }
                 if let limit = error as? WahooRateLimit { defaults.set(limit.until, forKey: cooldownKey) }
@@ -1119,7 +1120,10 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// User-facing text for an error; also writes the error to the diagnostics log.
     static func message(_ error: Error) -> String {
+        StartupLog.mark("error: \(diagnostic(error))")
+        if let error = error as? MyWhooshLoginRejected { return error.localizedDescription }
         if let error = error as? ProbeError {
             if case .http(401) = error { return AccountError.reconnect.localizedDescription }
             return error.localizedDescription
@@ -1139,6 +1143,20 @@ final class AppModel: ObservableObject {
             return String(localized: "Netzwerk nicht erreichbar oder Anfrage fehlgeschlagen. Bitte später erneut versuchen.")
         }
         return String(localized: "Lokale Daten konnten nicht gelesen oder gespeichert werden. Vorhandene Dateien bleiben erhalten.")
+    }
+}
+
+extension AppModel {
+    /// Error type and case for the diagnostics log. System errors only by domain and code,
+    /// since their descriptions can carry request URLs or file paths.
+    nonisolated static func diagnostic(_ error: Error) -> String {
+        if let error = error as? MyWhooshLoginRejected { return error.diagnostic }
+        let style = Mirror(reflecting: error).displayStyle
+        if !(error is URLError), !(error is CocoaError), !(error is HKError), style == .enum || style == .struct {
+            return String(String(reflecting: error).prefix(300))
+        }
+        let ns = error as NSError
+        return "\(ns.domain) \(ns.code)"
     }
 }
 
