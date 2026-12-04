@@ -96,12 +96,14 @@ GUIDES = [
         notes={
             "de": [
                 "Zwift hat keine öffentliche Schnittstelle. FITgap nutzt inoffizielle Schnittstellen; Änderungen bei Zwift können die Verbindung unterbrechen.",
+                "Lehnt Zwift die Anmeldung ab, zeigt FITgap den Grund, den Zwift nennt.",
                 "Virtuelle Fahrten erscheinen mit ihrer Route an den Koordinaten der Zwift-Welt.",
                 "Fährst du mit der Apple Watch mit, erkennt FITgap das überlappende Training und überspringt die Fahrt. <a href=\"../apple-health-duplicates/\">So funktioniert die Duplikatprüfung</a>.",
                 "Alternative: Exportiert Zwift deine Fahrten in deine Dropbox, lädt FITgap sie auch von dort. <a href=\"../fit-file-apple-health/\">FIT-Dateien und Dropbox</a>.",
             ],
             "en": [
                 "Zwift has no public API. FITgap uses unofficial interfaces; changes at Zwift may interrupt the connection.",
+                "If Zwift rejects the sign-in, FITgap shows the reason Zwift gives.",
                 "Virtual rides show their route at the coordinates of the Zwift world.",
                 "If you also record with Apple Watch, FITgap detects the overlapping workout and skips the ride. <a href=\"../../apple-health-duplicates/en/\">How the duplicate check works</a>.",
                 "Alternative: if Zwift exports your rides to Dropbox, FITgap loads them from there too. <a href=\"../../fit-file-apple-health/en/\">FIT files and Dropbox</a>.",
@@ -150,12 +152,14 @@ GUIDES = [
         notes={
             "de": [
                 "MyWhoosh hat keine öffentliche Schnittstelle. FITgap nutzt die inoffizielle Schnittstelle der MyWhoosh-Apps; Änderungen bei MyWhoosh können die Verbindung unterbrechen.",
-                "Läuft die Sitzung ab, meldest du dich erneut an.",
+                "Läuft die Sitzung ab, meldest du dich erneut an. Lehnt MyWhoosh die Anmeldung ab, zeigt FITgap den Grund, den MyWhoosh nennt.",
+                "Hilfe gesucht? Unter „Konten“ › „Diagnose“ › „Diagnoseprotokoll teilen“ kannst du ein Protokoll ohne Zugangsdaten an deine Support-Anfrage anhängen.",
                 "Virtuelle Fahrten erscheinen mit ihrer Route an den Koordinaten der MyWhoosh-Welt.",
             ],
             "en": [
                 "MyWhoosh has no public API. FITgap uses the unofficial interface of the MyWhoosh apps; changes at MyWhoosh may interrupt the connection.",
-                "When the session expires, simply sign in again.",
+                "When the session expires, simply sign in again. If MyWhoosh rejects the sign-in, FITgap shows the reason MyWhoosh gives.",
+                "Need help? In “Accounts” › “Diagnostics” › “Share Diagnostics Log” you can attach a log without credentials to your support request.",
                 "Virtual rides show their route at the coordinates of the MyWhoosh world.",
             ],
         },
