@@ -122,9 +122,16 @@ public final class MyWhooshProbe: Sendable {
             "CorrelationId": UUID().uuidString, "DeviceId": deviceID, "Authorization": ""
         ]
         let request = try jsonRequest("https://services.mywhoosh.com/http-service/api/login", body: body)
-        guard let object = try JSONSerialization.jsonObject(with: await send(request)) as? [String: Any]
+        let (data, response) = try await session.data(for: request)
+        guard let status = (response as? HTTPURLResponse)?.statusCode else { throw ProbeError.invalidResponse }
+        // No session exists yet: a refusal here is a rejected sign-in, never an expired session.
+        if [400, 401, 403].contains(status) {
+            throw Self.rejected((try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:], status: status)
+        }
+        guard status == 200 else { throw ProbeError.http(status) }
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { throw ProbeError.invalidResponse }
-        // The service reports rejected sign-ins with HTTP 200 and Success = false.
+        // The service also reports rejected sign-ins with HTTP 200 and Success = false.
         guard field(object, ["success"]) as? Bool != false else { throw Self.rejected(object) }
         guard let token = text(field(object, ["accesstoken"])), let whooshID = text(field(object, ["whooshid"])) else {
             Self.log.error("MyWhoosh login without token: \(Self.shape(object, depth: 3), privacy: .public)")
@@ -133,9 +140,9 @@ public final class MyWhooshProbe: Sendable {
         return MyWhooshSession(token: token, whooshID: whooshID)
     }
 
-    static func rejected(_ object: [String: Any]) -> LoginRejected {
+    static func rejected(_ object: [String: Any], status: Int = 200) -> LoginRejected {
         LoginRejected(.mywhoosh, reason: text(field(object, ["message", "errormessage", "error"])),
-                      detail: "HTTP 200 " + shape(object, depth: 3))
+                      detail: "HTTP \(status) " + shape(object, depth: 3))
     }
 
     public func page(_ number: Int, limit: Int = 20, session: MyWhooshSession) async throws -> MyWhooshPage {

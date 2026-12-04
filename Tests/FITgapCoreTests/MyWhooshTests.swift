@@ -87,3 +87,35 @@ import Testing
     #expect(MyWhooshProbe.rejected(["Success": false]).reason == nil)
     #expect(error.localizedDescription.hasPrefix("MyWhoosh "))
 }
+
+/// Answers the login route with HTTP 401, as a refused MyWhoosh sign-in may.
+private final class RefusingMyWhooshLogin: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let body = #"{"Message":"Invalid credentials","AccessToken":"secret-token"}"#
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 401,
+                                                            httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
+@Test func myWhooshRefusedLoginStatusIsARejectedSignInNotAnExpiredSession() async {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [RefusingMyWhooshLogin.self]
+    let client = MyWhooshProbe(session: URLSession(configuration: config))
+    defer { client.close() }
+    do {
+        _ = try await client.authenticate(username: "rider@example.com", password: "wrong")
+        Issue.record("Refused sign-in succeeded")
+    } catch let error as LoginRejected {
+        #expect(error.source == .mywhoosh)
+        #expect(error.reason == "Invalid credentials")
+        #expect(error.diagnostic.contains("HTTP 401 {AccessToken: string, Message: string}"))
+        #expect(!error.diagnostic.contains("secret"))
+    } catch {
+        Issue.record("Unexpected \(error)")
+    }
+}
