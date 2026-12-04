@@ -26,7 +26,6 @@
 "Fertig" = "Done";
 "Geteilt" = "Shared";
 "Hinweis" = "Notice";
-"Inoffizielle Schnittstelle. Änderungen bei Zwift können die Verbindung unterbrechen." = "Unofficial API. Changes at Zwift may interrupt the connection.";
 "Kennzahlen: %lld von %lld" = "Metrics: %lld of %lld";
 "Konten" = "Accounts";
 "Datenquellen" = "Data Sources";
@@ -54,7 +53,6 @@
 "Zwift: FIT %lld von %lld" = "Zwift: FIT %lld of %lld";
 "MyWhoosh wird verbunden …" = "Connecting MyWhoosh…";
 "MyWhoosh: FIT %lld von %lld" = "MyWhoosh: FIT %lld of %lld";
-"Inoffizielle Schnittstelle. Änderungen bei MyWhoosh können die Verbindung unterbrechen. Läuft die Sitzung ab, ist eine neue Anmeldung nötig." = "Unofficial interface. Changes at MyWhoosh may interrupt the connection. When the session expires, sign in again.";
 "unbekannt" = "unknown";
 "Wahoo-Aktivität" = "Wahoo activity";
 "Demo ausprobieren" = "Try Demo";

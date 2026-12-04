@@ -141,12 +141,11 @@ private struct SourceAccountView: View {
                 }
             } footer: {
                 switch source {
-                case .zwift: Text("Inoffizielle Schnittstelle. Änderungen bei Zwift können die Verbindung unterbrechen.")
-                case .mywhoosh: Text("Inoffizielle Schnittstelle. Änderungen bei MyWhoosh können die Verbindung unterbrechen. Läuft die Sitzung ab, ist eine neue Anmeldung nötig.")
                 case .hammerhead: Text("Anmeldung über Hammerhead mit lesendem Zugriff auf Aktivitäten. Trennen widerruft auch die Freigabe bei Hammerhead.")
                 case .dropbox: Text("Anmeldung über Dropbox mit nur lesendem Zugriff. FITgap lädt FIT-Dateien aus dem Ordner „Apps“, in den Dienste wie Zwift, Wahoo, Karoo oder TrainerRoad exportieren. Trennen widerruft auch die Freigabe bei Dropbox.")
                 case .intervals: Text("Offizielle Schnittstelle mit deinem persönlichen API-Key. Geladen werden Aktivitäten, deren Originaldatei eine FIT ist, z. B. von Garmin, COROS, Suunto oder Polar; von Strava importierte Aktivitäten sowie GPX und TCX nicht.")
-                default: Text("Anmeldung über Wahoo mit lesendem Zugriff.")
+                case .wahoo: Text("Anmeldung über Wahoo mit lesendem Zugriff.")
+                default: EmptyView()
                 }
             }
             if model.busy { Section { HStack { ProgressView(); Text(model.progress) }; Button("Abbrechen") { model.cancel() } } }
