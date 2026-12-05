@@ -2,11 +2,20 @@
 # Writes the Hammerhead client secret from the build setting HAMMERHEAD_CLIENT_SECRET (Config/Secrets.xcconfig)
 # into a generated Swift file. The secret is XOR-masked with a fresh random key per build, so it never appears
 # as plain text in the binary, in Info.plist or in the repository. Masking only slows down extraction.
-# Without a secret the file is still generated and the app hides Hammerhead.
+# Without a secret the file is still generated and the app hides Hammerhead, except when archiving:
+# an archive is what reaches TestFlight and the App Store, so it stops with an error instead of shipping
+# a build without Hammerhead. Forks without their own Hammerhead client set FITGAP_ALLOW_NO_HAMMERHEAD = YES.
 set -euo pipefail
 
 out="$1"
 secret="${HAMMERHEAD_CLIENT_SECRET:-}"
+
+if [ -z "$secret" ] && [ "${ACTION:-}" = "install" ] && [ "${FITGAP_ALLOW_NO_HAMMERHEAD:-}" != "YES" ]; then
+    echo "error: HAMMERHEAD_CLIENT_SECRET is empty, so this archive would ship without Hammerhead." \
+         "Set it in Config/Secrets.xcconfig or as a secret environment variable of the Xcode Cloud workflow," \
+         "or set FITGAP_ALLOW_NO_HAMMERHEAD = YES to archive without Hammerhead on purpose." >&2
+    exit 1
+fi
 
 masked=""
 mask=""

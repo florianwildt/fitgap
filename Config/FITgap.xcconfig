@@ -1,4 +1,4 @@
 // Shared settings of the FITgap app target.
 // Secrets.xcconfig stays out of the repository (see .gitignore) and holds HAMMERHEAD_CLIENT_SECRET.
-// Without it the app builds normally and hides Hammerhead.
+// Without it the app builds normally and hides Hammerhead; archives fail unless FITGAP_ALLOW_NO_HAMMERHEAD = YES.
 #include? "Secrets.xcconfig"
