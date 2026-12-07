@@ -108,7 +108,7 @@ private final class RefusingMyWhooshLogin: URLProtocol, @unchecked Sendable {
     let client = MyWhooshProbe(session: URLSession(configuration: config))
     defer { client.close() }
     do {
-        _ = try await client.authenticate(username: "rider@example.com", password: "wrong")
+        _ = try await client.authenticate(username: "rider@example.com", password: "wrong", deviceID: "device")
         Issue.record("Refused sign-in succeeded")
     } catch let error as LoginRejected {
         #expect(error.source == .mywhoosh)
@@ -118,4 +118,42 @@ private final class RefusingMyWhooshLogin: URLProtocol, @unchecked Sendable {
     } catch {
         Issue.record("Unexpected \(error)")
     }
+}
+
+/// Accepts every sign-in and returns the received `DeviceId` as the account ID.
+private final class EchoingMyWhooshLogin: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        var body = Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 { body.append(contentsOf: buffer[..<count]) }
+            stream.close()
+        }
+        let id = ((try? JSONSerialization.jsonObject(with: body)) as? [String: Any])?["DeviceId"] as? String ?? ""
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200,
+                                                            httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(#"{"Success":true,"AccessToken":"t","WhooshId":"\#(id)"}"#.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
+@Test func myWhooshSignsInAsTheSameDeviceAfterARestart() async throws {
+    let suite = "org.fitgap.mywhoosh.\(UUID().uuidString)"
+    defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+    // A new client and a new UserDefaults instance stand for a new app launch.
+    func launch() async throws -> String {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [EchoingMyWhooshLogin.self]
+        let client = MyWhooshProbe(session: URLSession(configuration: config))
+        defer { client.close() }
+        let id = MyWhooshProbe.deviceID(in: try #require(UserDefaults(suiteName: suite)))
+        return try await client.authenticate(username: "rider@example.com", password: "p", deviceID: id).whooshID
+    }
+    let first = try await launch()
+    #expect(UUID(uuidString: first) != nil)
+    #expect(try await launch() == first)
 }

@@ -99,7 +99,6 @@ public struct MyWhooshPage: Sendable {
 /// No client secret; the password is only sent to the login route and never stored.
 public final class MyWhooshProbe: Sendable {
     private let session: URLSession
-    private let deviceID = UUID().uuidString
     private let base = "https://service14.mywhoosh.com/v2/rider/profile/"
 
     public init() {
@@ -116,7 +115,16 @@ public final class MyWhooshProbe: Sendable {
 
     public func close() { session.invalidateAndCancel() }
 
-    public func authenticate(username: String, password: String) async throws -> MyWhooshSession {
+    /// Random ID of this installation. MyWhoosh asks to confirm each new device by e-mail, so it must outlive app launches.
+    public static func deviceID(in defaults: UserDefaults) -> String {
+        let key = "mywhooshDeviceID"
+        if let id = defaults.string(forKey: key) { return id }
+        let id = UUID().uuidString
+        defaults.set(id, forKey: key)
+        return id
+    }
+
+    public func authenticate(username: String, password: String, deviceID: String) async throws -> MyWhooshSession {
         let body: [String: Any] = [
             "Username": username, "Password": password, "Platform": "Android", "Action": 1001,
             "CorrelationId": UUID().uuidString, "DeviceId": deviceID, "Authorization": ""

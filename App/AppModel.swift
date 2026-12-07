@@ -227,7 +227,8 @@ final class AppModel: ObservableObject {
     func connectMyWhoosh(username: String, password: String) {
         guard !isDemo, !switchingMode else { return }
         run(label: String(localized: "MyWhoosh wird verbunden …")) {
-            let session = try await self.mywhoosh.authenticate(username: username, password: password)
+            let session = try await self.mywhoosh.authenticate(username: username, password: password,
+                                                               deviceID: MyWhooshProbe.deviceID(in: self.defaults))
             try Task.checkCancellation()
             try self.credentials.write(session.credentials, for: .mywhoosh)
             self.accessCache.removeValue(forKey: .mywhoosh)

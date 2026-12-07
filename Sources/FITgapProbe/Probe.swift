@@ -46,7 +46,8 @@ struct Probe {
         let client = MyWhooshProbe()
         defer { client.close() }
         print("Inoffizielle MyWhoosh-Schnittstelle. Nur eigenes Konto verwenden.\nEingaben bleiben unsichtbar; keine Speicherung von Zugangsdaten oder Tokens.")
-        let session = try await client.authenticate(username: input("MyWhoosh E-Mail: "), password: input("MyWhoosh Passwort: "))
+        let session = try await client.authenticate(username: input("MyWhoosh E-Mail: "), password: input("MyWhoosh Passwort: "),
+                                                    deviceID: MyWhooshProbe.deviceID(in: .standard))
         print("Anmeldung erfolgreich. Erste Seite der Aktivitätsliste …")
         let first = try await client.page(1, session: session)
         print("HTTP 200, \(first.itemCount) Einträge\nAntwortstruktur (nur Feldnamen und Typen): \(first.shape)")
