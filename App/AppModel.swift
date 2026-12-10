@@ -980,7 +980,7 @@ final class AppModel: ObservableObject {
         let token = UUID()
         importToken = token
         defer { if importToken == token { importToken = nil } }
-        let report: @Sendable (Int) -> Void = { count in
+        let report: @Sendable (Int) -> Void = { [weak self] count in
             guard reportsProgress else { return }
             Task { @MainActor [weak self] in
                 guard let self, self.importToken == token, self.busy else { return }
