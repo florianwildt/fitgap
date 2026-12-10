@@ -282,7 +282,7 @@ struct ActivitiesView: View {
             .onChange(of: filter) { _, _ in limit = Self.pageSize; showJump = false }
             .onChange(of: model.libraryGeneration) { _, _ in search = ""; filter = ActivityFilter(); limit = Self.pageSize; deleteCandidate = nil; share = nil; selected = nil; selectedHealth = nil; endSelection() }
             .sheet(isPresented: $accounts) { AccountsView(model: model) }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.fit], allowsMultipleSelection: true) { result in
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.fit, .zip], allowsMultipleSelection: true) { result in
                 switch result {
                 case .success(let urls): model.importFiles(urls)
                 case .failure(let error): model.errorMessage = AppModel.message(error)

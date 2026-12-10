@@ -349,3 +349,11 @@
 "Kostenlose Aktivitäten" = "Free activities";
 "%lld von %lld kostenlos" = "%lld of %lld free";
 "Käufe wiederherstellen" = "Restore Purchases";
+"FIT-Dateien werden importiert …" = "Importing FIT files…";
+"FIT-Import: %lld gelesen" = "FIT import: %lld read";
+"Import abgebrochen." = "Import cancelled.";
+"%lld importiert" = "%lld imported";
+"%lld bereits in FITgap" = "%lld already in FITgap";
+"%lld nicht lesbar" = "%lld unreadable";
+"%@ und %lld weitere" = "%@ and %lld more";
+"Nicht lesbar: %@" = "Unreadable: %@";

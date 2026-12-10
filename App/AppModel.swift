@@ -43,6 +43,8 @@ final class AppModel: ObservableObject {
     var healthAvailable: Bool { HealthExporter.isAvailable }
     var canTryDemo: Bool { accountsReady && connected.isEmpty && !isDemo }
     private(set) var libraryGeneration = UUID()
+    /// The import whose progress the capsule shows; late updates of an earlier import are ignored.
+    private var importToken: UUID?
     private let realLibrary: ActivityLibrary
     private let demo: DemoLibrary
     /// Real FITs only; demo files stay out of the Files app.
@@ -930,7 +932,8 @@ final class AppModel: ObservableObject {
         } catch { errorMessage = Self.message(error) }
     }
 
-    /// Imports FIT files from the file picker or "Open in FITgap"; works alongside a running sync.
+    /// Imports FIT files and ZIP archives (also nested, e.g. a Garmin account export) from the file picker or "Open in FITgap".
+    /// Archives and several files show progress and can be cancelled; a single file imports at once, also alongside a running sync.
     func importFiles(_ urls: [URL]) {
         guard !switchingMode, !urls.isEmpty else { return }
         guard !isDemo else { errorMessage = Self.message(ImportError.demo); return }
@@ -940,53 +943,176 @@ final class AppModel: ObservableObject {
         guard slots != 0 else { purchaseOffered = true; return }
         let generation = libraryGeneration
         let snapshot = activities
-        Task {
-            let library = library
-            // Reading, checksums and metrics run off the main actor; the index is merged and saved on it.
-            let (results, skipped) = await Task.detached(priority: .userInitiated) {
-                var left = slots, skipped = 0
-                var results: [(name: String, result: Result<ImportResult, Error>)] = []
-                for url in urls {
-                    if left == 0 { skipped += 1; continue }
-                    let name = url.lastPathComponent
-                    let result = Result { try library.importFIT(try Self.readImported(url), filename: name, into: snapshot) }
-                    if case .success(.added) = result, let remaining = left { left = remaining - 1 }
-                    results.append((name, result))
-                }
-                return (results, skipped)
-            }.value
-            guard !isDemo, !switchingMode, generation == libraryGeneration else { return }
-            if skipped > 0 { purchaseOffered = true }
-            var added: [ActivityRecord] = [], notes: [String] = []
-            for (name, result) in results {
-                switch result {
-                case .success(.added(let record)):
-                    if activities.contains(where: { $0.key == record.key }) || added.contains(where: { $0.key == record.key }) {
-                        notes.append(String(localized: "„\(name)“ ist bereits in FITgap."))
-                    } else { added.append(record) }
-                case .success(.existing): notes.append(String(localized: "„\(name)“ ist bereits in FITgap."))
-                case .failure(let error): notes.append(Self.message(error))
-                }
+        if !busy, urls.count > 1 || urls.contains(where: Self.isArchive) {
+            run(label: String(localized: "FIT-Dateien werden importiert …")) {
+                let pending = await self.performImport(urls, slots: slots, generation: generation, snapshot: snapshot, reportsProgress: true)
+                if !pending.isEmpty, !Task.isCancelled { try await self.exportHealth(pending, priority: .utility) }
             }
-            if !added.isEmpty {
-                if let filesFolder { added = added.map { (try? filesFolder.export($0, from: library)) ?? $0 } }
-                activities = ActivityLibrary.merging(added, into: activities)
-                for record in added { purchases.use(record.key) }
-                do { try library.save(activities) } catch { notes.append(Self.message(error)) }
-            }
-            if !notes.isEmpty { errorMessage = notes.joined(separator: "\n\n") }
-            // Same rule as after a sync: new activities go to Health when the automatic export is on.
-            // A running sync exports them itself at its end, or the next refresh does.
-            let keys = Set(added.map(\.key))
-            if let since = healthAutoExportSince, health.canWrite, !busy {
-                let pending = visibleActivities.filter { keys.contains($0.key) && isNewForHealth($0, since: since) }.map(\.key)
-                if !pending.isEmpty {
+        } else {
+            Task {
+                let pending = await performImport(urls, slots: slots, generation: generation, snapshot: snapshot, reportsProgress: false)
+                // A running sync exports new activities itself at its end, or the next refresh does.
+                if !pending.isEmpty, !busy {
                     run(label: String(localized: "Apple Health wird vorbereitet …")) {
                         try await self.exportHealth(pending, priority: .utility)
                     }
                 }
             }
         }
+    }
+
+    nonisolated private static func isArchive(_ url: URL) -> Bool { url.pathExtension.lowercased() == "zip" }
+
+    /// What one import read: new activities (already copied to the Files folder) and counts for the summary.
+    private struct ImportBatch: Sendable {
+        var added: [ActivityRecord] = []
+        var existing: [String] = []
+        var failures: [(name: String, error: Error)] = []
+        /// Files not read because the free allowance is used up.
+        var skipped = 0
+        var cancelled = false
+    }
+
+    /// Reads, stores and merges the files and shows the outcome; returns new activities the automatic Health export should save.
+    private func performImport(_ urls: [URL], slots: Int?, generation: UUID, snapshot: [ActivityRecord],
+                               reportsProgress: Bool) async -> [ActivityKey] {
+        let library = library, filesFolder = filesFolder
+        let token = UUID()
+        importToken = token
+        defer { if importToken == token { importToken = nil } }
+        let report: @Sendable (Int) -> Void = { count in
+            guard reportsProgress else { return }
+            Task { @MainActor [weak self] in
+                guard let self, self.importToken == token, self.busy else { return }
+                self.progress = String(localized: "FIT-Import: \(count) gelesen")
+            }
+        }
+        // Reading, checksums and metrics run off the main actor; the index is merged and saved on it.
+        let work = Task.detached(priority: .userInitiated) {
+            Self.readFiles(urls, slots: slots, snapshot: snapshot, library: library, filesFolder: filesFolder, report: report)
+        }
+        let batch = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+        guard !isDemo, !switchingMode, generation == libraryGeneration else { return [] }
+        if batch.skipped > 0 { purchaseOffered = true }
+
+        // Activities a sync added in the meantime count as already present.
+        let present = Set(activities.map(\.key))
+        let added = batch.added.filter { !present.contains($0.key) }
+        var existing = batch.existing
+        existing += batch.added.filter { present.contains($0.key) }.map(\.name)
+        var notes: [String] = []
+        if !added.isEmpty {
+            activities = ActivityLibrary.merging(added, into: activities)
+            for record in added { purchases.use(record.key) }
+            do { try library.save(activities) } catch { notes.append(Self.message(error)) }
+        }
+        StartupLog.mark("import: \(added.count) added, \(existing.count) existing, \(batch.failures.count) failed\(batch.cancelled ? ", cancelled" : "")")
+
+        if urls.count == 1, !Self.isArchive(urls[0]) {
+            // A single file keeps its own message.
+            notes += existing.map { String(localized: "„\($0)“ ist bereits in FITgap.") }
+            notes += batch.failures.map { Self.message($0.error) }
+        } else if urls.contains(where: Self.isArchive) || !existing.isEmpty || !batch.failures.isEmpty || batch.cancelled {
+            notes.insert(contentsOf: Self.importSummary(added: added.count, existing: existing.count, failures: batch.failures,
+                                                        cancelled: batch.cancelled), at: 0)
+        }
+        if !notes.isEmpty { errorMessage = notes.joined(separator: "\n\n") }
+
+        // Same rule as after a sync: new activities go to Health when the automatic export is on.
+        guard let since = healthAutoExportSince, health.canWrite else { return [] }
+        let keys = Set(added.map(\.key))
+        return visibleActivities.filter { keys.contains($0.key) && isNewForHealth($0, since: since) }.map(\.key)
+    }
+
+    /// One summary instead of a line per file: counts, then the names of unreadable files and other errors.
+    private static func importSummary(added: Int, existing: Int, failures: [(name: String, error: Error)], cancelled: Bool) -> [String] {
+        var lines: [String] = []
+        if cancelled { lines.append(String(localized: "Import abgebrochen.")) }
+        var counts = [String(localized: "\(added) importiert")]
+        if existing > 0 { counts.append(String(localized: "\(existing) bereits in FITgap")) }
+        if !failures.isEmpty { counts.append(String(localized: "\(failures.count) nicht lesbar")) }
+        lines.append(counts.joined(separator: " · "))
+        let unreadable = failures.filter { $0.error is ImportError }.map(\.name)
+        if !unreadable.isEmpty {
+            let shown = unreadable.prefix(5).joined(separator: ", ")
+            let list = unreadable.count > 5 ? String(localized: "\(shown) und \(unreadable.count - 5) weitere") : shown
+            lines.append(String(localized: "Nicht lesbar: \(list)"))
+        }
+        var others: [String] = []
+        for failure in failures where !(failure.error is ImportError) {
+            let text = message(failure.error)
+            if !others.contains(text) { others.append(text) }
+        }
+        return lines + others
+    }
+
+    /// Imports each FIT, including those in ZIP archives, until the free allowance is used up or the task is cancelled.
+    nonisolated private static func readFiles(_ urls: [URL], slots: Int?, snapshot: [ActivityRecord], library: ActivityLibrary,
+                                              filesFolder: FilesFolder?, report: @Sendable (Int) -> Void) -> ImportBatch {
+        var batch = ImportBatch()
+        var left = slots, read = 0
+        var keys = Set<ActivityKey>()
+        /// Returns false once nothing more may be imported.
+        func importOne(_ name: String, _ data: Result<Data, Error>) -> Bool {
+            if left == 0 { batch.skipped += 1; return false }
+            do {
+                switch try library.importFIT(data.get(), filename: name, into: snapshot) {
+                case .added(var record):
+                    // The same file twice in one import, e.g. in two parts of an export.
+                    guard keys.insert(record.key).inserted else { batch.existing.append(name); break }
+                    if let filesFolder { record = (try? filesFolder.export(record, from: library)) ?? record }
+                    batch.added.append(record)
+                    if let remaining = left { left = remaining - 1 }
+                case .existing:
+                    batch.existing.append(name)
+                }
+            } catch is ZIPArchive.ZIPError {
+                batch.failures.append((name, ImportError.unreadable(name)))
+            } catch {
+                batch.failures.append((name, error))
+            }
+            read += 1
+            if read % 20 == 0 { report(read) }
+            return true
+        }
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("FITgap-Import-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        for url in urls {
+            if Task.isCancelled { batch.cancelled = true; break }
+            let name = url.lastPathComponent
+            if isArchive(url) {
+                do {
+                    var proceed = true
+                    try readArchive(url) { archive in
+                        try ZIPArchive.forEachFIT(in: archive, temporaryDirectory: temporary) { entry, data in
+                            proceed = importOne(entry, data)
+                            return proceed
+                        }
+                    }
+                    if !proceed { break }
+                } catch is CancellationError {
+                    batch.cancelled = true; break
+                } catch {
+                    batch.failures.append((name, ImportError.unreadable(name)))
+                }
+            } else {
+                guard importOne(name, Result { try readImported(url) }) else { break }
+            }
+        }
+        return batch
+    }
+
+    /// Like `readImported`, but hands the coordinated file to `body` instead of loading it, as archives can be several GB.
+    nonisolated private static func readArchive(_ url: URL, _ body: (URL) throws -> Void) throws {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        var coordination: NSError?
+        var failure: Error?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &coordination) { readable in
+            do { try body(readable) } catch { failure = error }
+        }
+        if let failure { throw failure }
+        if coordination != nil { throw ImportError.unreadable(url.lastPathComponent) }
     }
 
     /// Opened in place from the Files app or another app: access is security-scoped, and iCloud files may still need to download.
