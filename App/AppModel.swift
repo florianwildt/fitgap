@@ -982,9 +982,9 @@ final class AppModel: ObservableObject {
         defer { if importToken == token { importToken = nil } }
         let report: @Sendable (Int) -> Void = { [weak self] count in
             guard reportsProgress else { return }
-            Task { @MainActor [weak self] in
-                guard let self, self.importToken == token, self.busy else { return }
-                self.progress = String(localized: "FIT-Import: \(count) gelesen")
+            Task { @MainActor in
+                guard let model = self, model.importToken == token, model.busy else { return }
+                model.progress = String(localized: "FIT-Import: \(count) gelesen")
             }
         }
         // Reading, checksums and metrics run off the main actor; the index is merged and saved on it.
