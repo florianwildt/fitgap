@@ -146,8 +146,8 @@ GUIDES = [
             "en": "FITgap downloads the original FIT files of your MyWhoosh rides to your iPhone and saves them to Apple Health with power, heart rate, cadence and the virtual route – without duplicate workouts.",
         },
         connect={
-            "de": ("MyWhoosh verbinden", "Unter „Konten“ › „MyWhoosh verbinden“ mit E-Mail und Passwort deines MyWhoosh-Kontos anmelden. Gespeichert wird nur das Zugangstoken, nicht das Passwort."),
-            "en": ("Connect MyWhoosh", "In “Accounts” › “Connect MyWhoosh”, sign in with the email and password of your MyWhoosh account. Only the access token is stored, not the password."),
+            "de": ("MyWhoosh verbinden", "Unter „Konten“ › „MyWhoosh verbinden“ mit E-Mail und Passwort deines MyWhoosh-Kontos anmelden. Dein Passwort wird nicht gespeichert."),
+            "en": ("Connect MyWhoosh", "In “Accounts” › “Connect MyWhoosh”, sign in with the email and password of your MyWhoosh account. Your password is not stored."),
         },
         notes={
             "de": [
