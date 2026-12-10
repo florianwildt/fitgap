@@ -228,25 +228,25 @@ GUIDES = [
         steps={
             "de": [
                 ("FITgap installieren", INSTALL["de"][1]),
-                ("FIT-Datei öffnen", "Eine .fit-Datei in der Dateien-App, in Mail oder einer anderen App mit FITgap öffnen – oder in „Aktivitäten“ über „FIT importieren“ mehrere auf einmal wählen."),
+                ("FIT-Datei öffnen", "Eine .fit-Datei oder ein ZIP-Archiv in der Dateien-App, in Mail oder einer anderen App mit FITgap öffnen – oder in „Aktivitäten“ über „FIT importieren“ mehrere auf einmal wählen. Auch ein kompletter Garmin-Kontoexport mit Archiven in Archiven geht."),
                 ("Oder Dropbox verbinden", "Unter „Konten“ › „Dropbox verbinden“. FITgap lädt FIT-Dateien aus dem Ordner „Apps“, in den z. B. Zwift, Wahoo ELEMNT, Karoo, Rouvy oder TrainerRoad automatisch exportieren. Spätere Abgleiche laden nur Änderungen."),
                 SAVE["de"],
             ],
             "en": [
                 ("Install FITgap", INSTALL["en"][1]),
-                ("Open a FIT file", "Open a .fit file from the Files app, Mail or another app in FITgap – or pick several at once with “Import FIT” in “Activities”."),
+                ("Open a FIT file", "Open a .fit file or ZIP archive from the Files app, Mail or another app in FITgap – or pick several at once with “Import FIT” in “Activities”. Even a full Garmin account export with archives inside archives works."),
                 ("Or connect Dropbox", "In “Accounts” › “Connect Dropbox”. FITgap loads FIT files from the “Apps” folder, where Zwift, Wahoo ELEMNT, Karoo, Rouvy or TrainerRoad export automatically. Later syncs only fetch changes."),
                 SAVE["en"],
             ],
         },
         notes={
             "de": [
-                "Ungültige Dateien werden abgelehnt, und eine Datei, die schon in FITgap liegt, kommt nicht doppelt hinzu.",
+                "Ungültige Dateien werden übersprungen, der Rest läuft weiter; am Ende zeigt eine Zusammenfassung, was importiert wurde. Eine Datei, die schon in FITgap liegt, kommt nicht doppelt hinzu.",
                 "Dropbox wird nur lesend genutzt; FITgap lädt ausschließlich .fit-Dateien und prüft jede vor dem Speichern.",
                 "Jede FIT liegt zusätzlich in der Dateien-App unter „Auf meinem iPhone“ › „FITgap“.",
             ],
             "en": [
-                "Invalid files are rejected, and a file already in FITgap is not added twice.",
+                "Invalid files are skipped and the rest continues; a summary at the end shows what was imported. A file already in FITgap is not added twice.",
                 "Dropbox is used read-only; FITgap downloads only .fit files and verifies each before storing it.",
                 "Every FIT also appears in the Files app under “On My iPhone” › “FITgap”.",
             ],
