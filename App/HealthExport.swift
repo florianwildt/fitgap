@@ -127,9 +127,18 @@ struct HealthExporter: Sendable {
         Self.log.info("Workout finished \(step(), privacy: .public)")
         // Every recorded position is kept, including the virtual coordinates of indoor rides (e.g. Zwift worlds);
         // the workout itself stays marked as indoor.
-        if hasRoute, store.authorizationStatus(for: HKSeriesType.workoutRoute()) == .sharingAuthorized {
-            try? await saveRoute(activity, workout: workout, device: device)
-            Self.log.info("Route saved \(step(), privacy: .public)")
+        if hasRoute {
+            // Missing permission and failed saves go to the diagnostics log; the workout itself is kept either way.
+            if store.authorizationStatus(for: HKSeriesType.workoutRoute()) != .sharingAuthorized {
+                StartupLog.mark("route not saved: no Workout Routes permission")
+            } else {
+                do {
+                    try await saveRoute(activity, workout: workout, device: device)
+                    Self.log.info("Route saved \(step(), privacy: .public)")
+                } catch {
+                    StartupLog.mark("route not saved: \(AppModel.diagnostic(error))")
+                }
+            }
         }
         return .exported
     }
