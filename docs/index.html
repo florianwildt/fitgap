@@ -172,7 +172,8 @@ html[lang=en] span[data-l=en],html[lang=de] span[data-l=de]{display:inline}
   }
   btns.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.set)})});
   var saved;try{saved=localStorage.getItem('lang')}catch(e){}
-  set(saved||((navigator.language||'en').slice(0,2)==='de'?'de':'en'));
+  var q=(location.search.match(/[?&]lang=(de|en)\b/)||[])[1];
+  set(q||saved||((navigator.language||'en').slice(0,2)==='de'?'de':'en'));
 })();
 </script>
 </body>
