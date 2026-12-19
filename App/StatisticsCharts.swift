@@ -128,15 +128,15 @@ struct StatisticsDetail: View {
                 }
             }
             if scope == .all, let everyday = stats.everyday[period.year] {
-                let before = period.comparison.flatMap { stats.everyday[$0] }
+                let before = stats.everydayComparison(period)
                 Section {
                     if let steps = everyday.steps {
-                        kpi(String(localized: "Schritte"), steps, period.yearToDate ? nil : before?.steps, year: period.comparison) {
+                        kpi(String(localized: "Schritte"), steps, before?.steps, year: period.comparison) {
                             ActivityFormat.integer($0)
                         }
                     }
                     if let meters = everyday.walkingMeters {
-                        kpi(String(localized: "Geh- und Laufstrecke"), meters, period.yearToDate ? nil : before?.walkingMeters,
+                        kpi(String(localized: "Geh- und Laufstrecke"), meters, before?.walkingMeters,
                             year: period.comparison) { StatsMetric.distance.formatted($0) }
                     }
                 } header: {

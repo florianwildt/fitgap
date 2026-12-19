@@ -127,6 +127,8 @@ final class StatisticsModel: ObservableObject {
     @Published private(set) var entries: [StatsEntry] = []
     @Published private(set) var healthState = HealthState.off
     @Published private(set) var everyday: [Int: HealthStatisticsReader.Everyday] = [:]
+    /// Everyday movement of past years up to today's date, for the comparison with the current year.
+    @Published private var everydayToDate: [Int: HealthStatisticsReader.Everyday] = [:]
     /// Year goals, kept on this device.
     @Published private(set) var goals: [StatsGoal] = StatisticsModel.loadGoals()
 
@@ -140,6 +142,11 @@ final class StatisticsModel: ObservableObject {
         return Set(entries.map { Calendar.current.component(.year, from: $0.date) } + [current]).sorted(by: >)
     }
 
+    /// Everyday movement of the comparison year, cut at today's date when the period is.
+    func everydayComparison(_ period: StatsPeriod) -> HealthStatisticsReader.Everyday? {
+        period.comparison.flatMap { period.yearToDate ? everydayToDate[$0] : everyday[$0] }
+    }
+
     func update(_ records: [ActivityRecord], hidden: Set<ActivityKey>) {
         let visible = records.filter { !hidden.contains($0.key) }
         fitgap = visible.compactMap(StatsEntry.init)
@@ -150,7 +157,7 @@ final class StatisticsModel: ObservableObject {
     /// Without a decision on access nothing is asked here; the user starts the request in the view.
     func loadHealth(enabled: Bool) async {
         guard enabled, HealthStatisticsReader.isAvailable else {
-            health = []; completedYears = []; everyday = [:]; healthState = .off
+            health = []; completedYears = []; everyday = [:]; everydayToDate = [:]; healthState = .off
             merge()
             return
         }
@@ -182,6 +189,9 @@ final class StatisticsModel: ObservableObject {
             guard !Task.isCancelled, healthState == .loaded, health.count == count else { completedYears.remove(year); return }
             for (index, entry) in zip(indices, filled) { health[index] = entry }
             everyday[year] = await reader.everyday(range)
+            if range.end <= .now {
+                everydayToDate[year] = await reader.everyday(DateInterval(start: range.start, end: YearSummary.sameDate(.now, inYear: year)))
+            }
         }
         merge()
     }

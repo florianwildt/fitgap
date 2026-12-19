@@ -158,6 +158,7 @@ struct StatisticsView: View {
                 Section {
                     row(.all, title: String(localized: "Alle Sportarten"), symbol: "chart.bar.xaxis", color: .accentColor)
                 }
+                everydaySection
                 let categories = presentCategories
                 if !categories.isEmpty {
                     Section("Sportarten") {
@@ -221,22 +222,47 @@ struct StatisticsView: View {
     private func row(_ scope: StatsScope, title: String, symbol: String, color: Color) -> some View {
         let current = period.summary(stats.entries, categories: scope.categories)
         let previous = period.comparisonSummary(stats.entries, categories: scope.categories)
+        return valueRow(title, symbol: symbol, color: color, value: current.total(metric), previous: previous?.total(metric),
+                        format: metric.formatted)
+            .tag(scope)
+            .accessibilityIdentifier("stats-scope-\(scope.categories?.first?.rawValue ?? "all")")
+    }
+
+    /// Steps and distance on foot from Apple Health, including outside workouts; the rows only inform and open nothing.
+    @ViewBuilder
+    private var everydaySection: some View {
+        if let everyday = stats.everyday[year], everyday.steps != nil || everyday.walkingMeters != nil {
+            let before = stats.everydayComparison(period)
+            Section("Alltag") {
+                if let steps = everyday.steps {
+                    valueRow(String(localized: "Schritte"), symbol: "shoeprints.fill", color: .accentColor, value: steps,
+                             previous: before?.steps, format: ActivityFormat.integer)
+                }
+                if let meters = everyday.walkingMeters {
+                    valueRow(String(localized: "Strecke"), symbol: StatsMetric.distance.symbol, color: .accentColor, value: meters,
+                             previous: before?.walkingMeters, format: StatsMetric.distance.formatted)
+                }
+            }
+            .selectionDisabled()
+        }
+    }
+
+    private func valueRow(_ title: String, symbol: String, color: Color, value: Double, previous: Double?,
+                          format: (Double) -> String) -> some View {
         // The change has a line of its own, so a long sport name and a large change never compete for the width.
-        return Label {
+        Label {
             VStack(alignment: .trailing, spacing: 2) {
                 LabeledContent(title) {
-                    Text(metric.formatted(current.total(metric)))
+                    Text(format(value))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
-                if let previous { ChangeText(value: current.total(metric), previous: previous.total(metric), year: previous.year) }
+                if let previous, let comparison { ChangeText(value: value, previous: previous, year: comparison) }
             }
         } icon: {
             Image(systemName: symbol).foregroundStyle(color)
         }
-        .animation(.default, value: current.total(metric))
-        .tag(scope)
-        .accessibilityIdentifier("stats-scope-\(scope.categories?.first?.rawValue ?? "all")")
+        .animation(.default, value: value)
     }
 
     private var periodMenu: some View {
