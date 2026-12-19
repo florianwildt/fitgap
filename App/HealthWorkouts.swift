@@ -328,12 +328,18 @@ struct HealthWorkoutReader: Sendable {
     /// Chart data from the samples Health keeps for the workout.
     func charts(_ id: UUID) async -> ActivityCharts? {
         let query = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: [], limit: 1)
-        guard let workout = try? await query.result(for: store).first, let records = try? await records(workout) else { return nil }
+        guard let workout = try? await query.result(for: store).first, let records = try? await records(workout, forCharts: true) else { return nil }
         return ActivityCharts(records: records, timerEvents: Self.pauses(workout).map { .init(date: $0.start, running: false) })
     }
 
     /// One record per second that has a value, from every series Health keeps for the workout and its route.
-    private func records(_ workout: HKWorkout) async throws -> [FITActivity.Record] {
+    /// For charts a series that cannot be read is left out, and running cadence follows from the steps.
+    private func records(_ workout: HKWorkout, forCharts: Bool = false) async throws -> [FITActivity.Record] {
+        func series(_ identifier: HKQuantityTypeIdentifier, _ unit: HKUnit, atEnd: Bool = false,
+                    oneSource: Bool = false) async throws -> [(Double, Date)] {
+            do { return try await self.series(identifier, unit, workout, atEnd: atEnd, oneSource: oneSource) }
+            catch where forCharts { return [] }
+        }
         var records: [Int: FITActivity.Record] = [:]
         func set(_ date: Date, _ update: (inout FITActivity.Record) -> Void) {
             let second = Int(date.timeIntervalSince1970.rounded(.down))
@@ -343,15 +349,24 @@ struct HealthWorkoutReader: Sendable {
         }
         let perMinute = HKUnit.count().unitDivided(by: .minute()), perSecond = HKUnit.meter().unitDivided(by: .second())
         let cycling = [.cycling, .handCycling].contains(workout.workoutActivityType)
-        for (value, date) in try await series(.heartRate, perMinute, workout) { set(date) { $0.heartRate = value } }
-        for (value, date) in try await series(.respiratoryRate, perMinute, workout) { set(date) { $0.respirationRate = value } }
-        for (value, date) in try await series(cycling ? .cyclingPower : .runningPower, .watt(), workout) { set(date) { $0.power = value } }
-        if cycling { for (value, date) in try await series(.cyclingCadence, perMinute, workout) { set(date) { $0.cadence = value } } }
-        for (value, date) in try await series(cycling ? .cyclingSpeed : .runningSpeed, perSecond, workout) { set(date) { $0.speed = value } }
+        for (value, date) in try await series(.heartRate, perMinute) { set(date) { $0.heartRate = value } }
+        for (value, date) in try await series(.respiratoryRate, perMinute) { set(date) { $0.respirationRate = value } }
+        for (value, date) in try await series(cycling ? .cyclingPower : .runningPower, .watt()) { set(date) { $0.power = value } }
+        if cycling { for (value, date) in try await series(.cyclingCadence, perMinute) { set(date) { $0.cadence = value } } }
+        for (value, date) in try await series(cycling ? .cyclingSpeed : .runningSpeed, perSecond) { set(date) { $0.speed = value } }
+        if forCharts, [.running, .walking, .hiking].contains(workout.workoutActivityType) {
+            // Health counts steps; like FIT, cadence counts strides of one foot.
+            let steps = (try? await samples(.stepCount, .count(), workout, oneSource: true)) ?? []
+            for (count, interval) in steps where interval.duration >= 1 {
+                let cadence = count / 2 / interval.duration * 60
+                set(interval.start) { $0.cadence = cadence }
+                set(interval.end) { $0.cadence = cadence }
+            }
+        }
         if let type = Self.distanceType(workout.workoutActivityType) {
             // Health stores distance in pieces; the FIT keeps the running total at the end of each piece.
             var total = 0.0
-            for (value, date) in try await series(type, .meter(), workout, atEnd: true, oneSource: true) {
+            for (value, date) in try await series(type, .meter(), atEnd: true, oneSource: true) {
                 total += value
                 set(date) { $0.distanceMeters = total }
             }
@@ -386,15 +401,21 @@ struct HealthWorkoutReader: Sendable {
     /// `oneSource` keeps only the source with the most samples, so distance from iPhone and Watch is not added twice.
     private func series(_ identifier: HKQuantityTypeIdentifier, _ unit: HKUnit, _ workout: HKWorkout,
                         atEnd: Bool = false, oneSource: Bool = false) async throws -> [(Double, Date)] {
+        try await samples(identifier, unit, workout, oneSource: oneSource)
+            .map { ($0.0, atEnd ? $0.1.end : $0.1.start) }.sorted { $0.1 < $1.1 }
+    }
+
+    private func samples(_ identifier: HKQuantityTypeIdentifier, _ unit: HKUnit, _ workout: HKWorkout,
+                         oneSource: Bool = false) async throws -> [(Double, DateInterval)] {
         let type = HKQuantityType(identifier)
         let interval = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate, options: .strictStartDate)
         let attached = NSCompoundPredicate(andPredicateWithSubpredicates: [interval, HKQuery.predicateForObjects(from: workout)])
         for predicate in [attached, interval] {
-            var values: [(Double, Date, String)] = []
+            var values: [(Double, DateInterval, String)] = []
             for try await result in HKQuantitySeriesSampleQueryDescriptor(predicate: .quantitySample(type: type, predicate: predicate))
                 .results(for: store) {
                 try Task.checkCancellation()
-                values.append((result.quantity.doubleValue(for: unit), atEnd ? result.dateInterval.end : result.dateInterval.start,
+                values.append((result.quantity.doubleValue(for: unit), result.dateInterval,
                                result.sample?.sourceRevision.source.bundleIdentifier ?? ""))
             }
             guard !values.isEmpty else { continue }
@@ -402,7 +423,7 @@ struct HealthWorkoutReader: Sendable {
                 let counts = Dictionary(grouping: values, by: \.2).mapValues(\.count)
                 if let main = counts.max(by: { $0.value < $1.value })?.key { values = values.filter { $0.2 == main } }
             }
-            return values.sorted { $0.1 < $1.1 }.map { ($0.0, $0.1) }
+            return values.sorted { $0.1.start < $1.1.start }.map { ($0.0, $0.1) }
         }
         return []
     }
@@ -459,7 +480,9 @@ struct HealthWorkoutDetailView: View {
     let workout: HealthWorkout
     @State private var details: HealthWorkoutDetails?
     @State private var charts: ActivityCharts?
-    @State private var loadedID: UUID?
+    @State private var chartsRead = false
+    /// The latest reading; its result counts even if the view's task was cancelled meanwhile.
+    @State private var loading = UUID()
     @State private var read = false
     @State private var needsAccess = false
     @State private var request = false
@@ -477,7 +500,7 @@ struct HealthWorkoutDetailView: View {
             RouteSection(id: workout.id.uuidString, title: workout.name, expected: workout.hasRoute || !(details?.route.isEmpty ?? true),
                          virtual: false, route: details?.route ?? [], read: read, photos: photos)
             PhotoSection(photos: photos) { photosReload += 1 }
-            ActivityCurveSection(charts: charts, expected: false, totals: [
+            ActivityCurveSection(charts: charts, expected: !chartsRead, totals: [
                 .heartRate: .init(average: details?.heartRate.average, maximum: details?.heartRate.maximum),
                 .power: .init(average: details?.power.average, maximum: details?.power.maximum),
                 .cadence: .init(average: details?.cadence.average, maximum: details?.cadence.maximum),
@@ -553,19 +576,22 @@ struct HealthWorkoutDetailView: View {
             }
         }
         .task(id: "\(workout.id)-\(reload)") {
-            // Side by side the details view stays while the selection changes, so the last values are cleared.
-            if loadedID != workout.id { details = nil; charts = nil }
+            let current = UUID()
+            loading = current
             read = false
+            chartsRead = false
             needsAccess = await reader.needsRequest()
-            let loaded = await reader.details(workout.id)
-            guard !Task.isCancelled else { return }
+            // Health queries end with their task, so they run in one of their own.
+            let reader = reader, id = workout.id
+            let loaded = await Task { await reader.details(id) }.value
+            guard loading == current else { return }
             details = loaded
-            loadedID = workout.id
             read = true
             photosReload += 1
-            let curves = await reader.charts(workout.id)
-            guard !Task.isCancelled else { return }
+            let curves = await Task { await reader.charts(id) }.value
+            guard loading == current else { return }
             charts = curves
+            chartsRead = true
         }
         .task(id: "\(workout.id)-\(photosReload)") {
             let track = details?.track ?? []

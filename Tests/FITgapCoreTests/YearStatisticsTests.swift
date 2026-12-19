@@ -96,3 +96,26 @@ private func entry(_ id: String, _ start: Date, minutes: Double, km: Double?, ca
     #expect(year.longestStreakDays == [day(2026, 3, 1), day(2026, 3, 2), day(2026, 3, 3)].map { utc.startOfDay(for: $0) })
     #expect(year.entries(on: day(2026, 3, 2)).count == 2)
 }
+
+@Test func everydayDaysSumLikeEntriesAndGoalsStayReadable() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    func day(_ month: Int, _ day: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: month, day: day))! }
+    let days = [StatsEntry(day: day(1, 1), steps: 4000, distanceMeters: 3000), StatsEntry(day: day(1, 2), steps: 8000, distanceMeters: nil),
+                StatsEntry(day: day(3, 1), steps: nil, distanceMeters: 1000)]
+    let summary = YearSummary(year: 2026, entries: days, calendar: calendar)
+    #expect(summary.total(.steps) == 12_000)
+    #expect(summary.dailyAverage(.steps) == 6000)
+    #expect(summary.dailyAverage(.distance) == 2000)
+    #expect(summary.dailyAverage(.energy) == nil)
+    #expect(summary.monthly(.distance)[2] == 1000)
+    #expect(summary.best(.steps)?.date == day(1, 2))
+    #expect(YearSummary(year: 2026, entries: days, until: day(1, 2), calendar: calendar).total(.steps) == 4000)
+
+    // Goals saved by earlier versions have no everyday field.
+    let old = Data(#"{"id":"6F1B1E5C-3C7B-4B0B-9E55-0D6C1B0B7A11","year":2026,"metric":"distance","target":1000}"#.utf8)
+    #expect(try JSONDecoder().decode(StatsGoal.self, from: old).isEveryday == false)
+    let goal = StatsGoal(year: 2026, category: nil, metric: .steps, target: 3_000_000, everyday: true)
+    let restored = try JSONDecoder().decode(StatsGoal.self, from: JSONEncoder().encode(goal))
+    #expect(restored == goal && restored.statsMetric == .steps && restored.isEveryday)
+}

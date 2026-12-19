@@ -3,10 +3,21 @@ import FITgapCore
 import HealthKitUI
 import SwiftUI
 
-/// Everything or one sport group.
+/// Everything, one sport group, or everyday steps or distance from Apple Health.
 enum StatsScope: Hashable {
     case all
     case category(StatsCategory)
+    case steps
+    case footDistance
+
+    /// The only metric of an everyday page; nil for workouts.
+    var everydayMetric: StatsMetric? {
+        switch self {
+        case .steps: .steps
+        case .footDistance: .distance
+        case .all, .category: nil
+        }
+    }
 
     var categories: Set<StatsCategory>? {
         if case .category(let category) = self { [category] } else { nil }
@@ -77,6 +88,7 @@ extension StatsMetric {
         case .ascent: String(localized: "Höhenmeter")
         case .count: String(localized: "Aktivitäten")
         case .energy: String(localized: "Energie")
+        case .steps: String(localized: "Schritte")
         }
     }
 
@@ -88,6 +100,7 @@ extension StatsMetric {
         case .ascent: String(localized: "Hm")
         case .count: String(localized: "Anzahl")
         case .energy: String(localized: "kcal")
+        case .steps: String(localized: "Schritte")
         }
     }
 
@@ -107,6 +120,7 @@ extension StatsMetric {
         case .ascent: "m"
         case .count: ""
         case .energy: "kcal"
+        case .steps: ""
         }
     }
 
@@ -118,7 +132,7 @@ extension StatsMetric {
         case .duration:
             return Duration.seconds(value.rounded()).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
         case .ascent: return ActivityFormat.meters(value)
-        case .count: return ActivityFormat.integer(value)
+        case .count, .steps: return ActivityFormat.integer(value)
         case .energy: return ActivityFormat.integer(value) + " kcal"
         }
     }
@@ -184,8 +198,14 @@ struct StatisticsView: View {
             .safeAreaInset(edge: .bottom) { DemoIndicator(enabled: model.isDemo) }
         } detail: {
             NavigationStack {
-                StatisticsDetail(model: model, stats: stats, selection: $selection, categories: presentCategories,
-                                 period: period, metric: $metric)
+                Group {
+                    if let selection, let everydayMetric = selection.everydayMetric {
+                        EverydayDetail(stats: stats, period: period, metric: everydayMetric).id(everydayMetric)
+                    } else {
+                        StatisticsDetail(model: model, stats: stats, selection: $selection, categories: presentCategories,
+                                         period: period, metric: $metric)
+                    }
+                }
                     .toolbar { ToolbarItem(placement: .primaryAction) { periodMenu } }
                     .navigationDestination(for: ActivityKey.self) { key in
                         if let activity = model.activities.first(where: { $0.key == key }) {
@@ -208,7 +228,9 @@ struct StatisticsView: View {
             Task { await stats.loadHealth(enabled: !model.isDemo) }
         }
         .task(id: [year, comparison ?? 0, stats.healthState == .loaded ? 1 : 0]) {
-            await stats.complete(years: [year] + (comparison.map { [$0] } ?? []))
+            let years = [year] + (comparison.map { [$0] } ?? [])
+            await stats.loadEveryday(years: years)
+            await stats.complete(years: years)
         }
     }
 
@@ -228,22 +250,22 @@ struct StatisticsView: View {
             .accessibilityIdentifier("stats-scope-\(scope.categories?.first?.rawValue ?? "all")")
     }
 
-    /// Steps and distance on foot from Apple Health, including outside workouts; the rows only inform and open nothing.
+    /// Steps and distance on foot from Apple Health, including outside workouts.
     @ViewBuilder
     private var everydaySection: some View {
-        if let everyday = stats.everyday[year], everyday.steps != nil || everyday.walkingMeters != nil {
-            let before = stats.everydayComparison(period)
+        let current = period.summary(stats.everyday, categories: nil)
+        if current.count > 0 {
+            let before = period.comparisonSummary(stats.everyday, categories: nil)
             Section("Alltag") {
-                if let steps = everyday.steps {
-                    valueRow(String(localized: "Schritte"), symbol: "shoeprints.fill", color: .accentColor, value: steps,
-                             previous: before?.steps, format: ActivityFormat.integer)
-                }
-                if let meters = everyday.walkingMeters {
-                    valueRow(String(localized: "Strecke"), symbol: StatsMetric.distance.symbol, color: .accentColor, value: meters,
-                             previous: before?.walkingMeters, format: StatsMetric.distance.formatted)
+                ForEach([StatsScope.steps, .footDistance], id: \.self) { scope in
+                    if let metric = scope.everydayMetric, current.total(metric) > 0 {
+                        valueRow(metric.title, symbol: metric.symbol, color: .accentColor, value: current.total(metric),
+                                 previous: before?.total(metric), format: metric.formatted)
+                            .tag(scope)
+                            .accessibilityIdentifier("stats-everyday-\(metric.rawValue)")
+                    }
                 }
             }
-            .selectionDisabled()
         }
     }
 

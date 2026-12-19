@@ -9,6 +9,8 @@ struct ActivityDetailView: View {
     @State private var route: [FITActivity.Coordinate] = []
     @State private var routeRead = false
     @State private var charts: ActivityCharts?
+    /// The file version being read; a result counts while it is still the wanted one, even if the view's task was cancelled.
+    @State private var loadingID: String?
     @StateObject private var photos = ActivityPhotos()
     @State private var photosReload = 0
 
@@ -118,16 +120,17 @@ struct ActivityDetailView: View {
         }
         .modifier(HealthExportStatus(model: model))
         .task(id: RouteSection.loadID(activity, model: model)) {
-            // Side by side the details view stays while the selection changes, so the last route is cleared.
+            let id = RouteSection.loadID(activity, model: model)
+            loadingID = id
             route = []
             charts = nil
             routeRead = false
             // The list's stored preview shows at once; the full route then replaces it for zooming in.
-            if let preview = await RouteThumbnails.shared.route(activity, library: model.library), !Task.isCancelled {
+            if let preview = await RouteThumbnails.shared.route(activity, library: model.library), loadingID == id {
                 route = preview
             }
             let full = await RouteSection.load(activity, model: model)
-            guard !Task.isCancelled else { return }
+            guard loadingID == id else { return }
             if full.route.count > 1 { route = full.route }
             charts = full.charts
             routeRead = true

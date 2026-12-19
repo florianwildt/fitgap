@@ -93,9 +93,16 @@ public struct ActivityCharts: Sendable, Equatable {
             let samples: [(index: Int, value: Double)] = channel == .speed
                 ? Self.speeds(records, seconds)
                 : records.indices.compactMap { index in Self.value(channel, records[index]).map { (index, $0) } }
-            if let built = Self.series(samples, seconds, distances, stops, width) { series[channel] = built }
+            if let built = Self.series(samples, seconds, distances, stops, width), Self.isUseful(channel, built) { series[channel] = built }
         }
         power = Self.power(records, seconds, stops, total: totalSeconds, threshold: threshold, weighted: weighted)
+    }
+
+    /// Sensors that only report zero, or a level altitude indoors, give no chart worth showing.
+    private static func isUseful(_ channel: Channel, _ series: Series) -> Bool {
+        guard channel == .altitude else { return series.maximum > 0 }
+        let low = series.points.map(\.low).min() ?? 0, high = series.points.map(\.high).max() ?? 0
+        return high - low >= 1
     }
 
     private static func value(_ channel: Channel, _ record: FITActivity.Record) -> Double? {

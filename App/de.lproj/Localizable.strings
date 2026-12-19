@@ -370,4 +370,7 @@
 "Leistungskurve" = "Leistungskurve";
 "Leistungszonen" = "Leistungszonen";
 "Zone %lld" = "Zone %lld";
-"Gewichteter Ø %@ W" = "Gewichteter Ø %@ W";
+"Gewichteter Ø" = "Gewichteter Ø";
+"Ø pro Tag" = "Ø pro Tag";
+"Bester Tag" = "Bester Tag";
+"Bester Monat" = "Bester Monat";

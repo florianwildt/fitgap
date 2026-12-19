@@ -62,6 +62,7 @@ struct ActivityCurveSection: View {
     let totals: [ActivityCharts.Channel: Totals]
     @AppStorage("activityChartChannel") private var storedChannel = ActivityCharts.Channel.heartRate.rawValue
     @AppStorage("activityChartAxis") private var storedAxis = Axis.distance
+    @State private var touched: ActivityCharts.Point?
 
     static func hasSeries(_ activity: ActivityRecord) -> Bool {
         guard activity.status == .available, let channels = activity.metrics?.richness?.channels else { return false }
@@ -85,8 +86,8 @@ struct ActivityCurveSection: View {
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("activity-chart-channel")
                     }
-                    header(channel, series)
-                    ActivityCurveChart(charts: charts, channel: channel, series: series, axis: axis)
+                    header(charts, channel, series)
+                    ActivityCurveChart(charts: charts, channel: channel, series: series, axis: axis, touched: $touched)
                 }
                 .padding(.vertical, 6)
             } header: {
@@ -111,26 +112,47 @@ struct ActivityCurveSection: View {
         }
     }
 
-    private func header(_ channel: ActivityCharts.Channel, _ series: ActivityCharts.Series) -> some View {
+    /// Average and maximum; while the chart is touched, the values at that point, so nothing covers the line.
+    private func header(_ charts: ActivityCharts, _ channel: ActivityCharts.Channel, _ series: ActivityCharts.Series) -> some View {
         let given = totals[channel]
         return VStack(alignment: .leading, spacing: 6) {
             Text(channel.title).font(.headline)
             HStack(alignment: .top) {
-                if channel == .altitude {
-                    if let ascent = given?.ascent { number(String(localized: "Anstieg"), channel.formatted(ascent)) }
+                if let touched {
+                    let altitude = channel == .altitude ? nil : charts.series[.altitude]?.points
+                        .min { abs($0.seconds - touched.seconds) < abs($1.seconds - touched.seconds) }
+                    ChartNumber(title: altitude.map { String(localized: "Höhe \(ActivityFormat.meters($0.value))") } ?? channel.title,
+                                value: channel.formatted(touched.value))
+                    if let distance = ActivityFormat.distance(touched.meters) {
+                        ChartNumber(title: ChartTime.clock(touched.seconds), value: distance)
+                    } else {
+                        ChartNumber(title: String(localized: "Zeit"), value: ChartTime.clock(touched.seconds))
+                    }
                 } else {
-                    number("Ø", channel.formatted(given?.average ?? series.average))
+                    if channel == .altitude {
+                        if let ascent = given?.ascent { ChartNumber(title: String(localized: "Anstieg"), value: channel.formatted(ascent)) }
+                    } else {
+                        ChartNumber(title: "Ø", value: channel.formatted(given?.average ?? series.average))
+                    }
+                    ChartNumber(title: String(localized: "Maximum"), value: channel.formatted(given?.maximum ?? series.maximum))
                 }
-                number(String(localized: "Maximum"), channel.formatted(given?.maximum ?? series.maximum))
             }
         }
     }
+}
 
-    private func number(_ title: String, _ value: String) -> some View {
+/// A value with its caption above a chart.
+private struct ChartNumber: View {
+    let title: String
+    let value: String
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.title3.weight(.semibold)).monospacedDigit()
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(.secondary).monospacedDigit()
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -141,6 +163,7 @@ private struct ActivityCurveChart: View {
     let channel: ActivityCharts.Channel
     let series: ActivityCharts.Series
     let axis: ActivityCurveSection.Axis
+    @Binding var touched: ActivityCharts.Point?
     @State private var selected: Double?
 
     private func x(_ point: ActivityCharts.Point) -> Double {
@@ -197,7 +220,7 @@ private struct ActivityCurveChart: View {
             if let selected, let point = nearest(selected, series.points) {
                 RuleMark(x: .value("x", x(point)))
                     .foregroundStyle(Color.secondary.opacity(0.5))
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) { callout(point) }
+                    .lineStyle(StrokeStyle(lineWidth: 1))
                 PointMark(x: .value("x", x(point)), y: .value("y", channel.plotted(point.value)))
                     .foregroundStyle(Color.primary)
             }
@@ -222,26 +245,13 @@ private struct ActivityCurveChart: View {
         }
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
         .chartXSelection(value: $selected)
+        .onChange(of: selected) { _, position in touched = position.flatMap { nearest($0, series.points) } }
         .frame(height: 220)
         .accessibilityLabel(Text(channel.title))
     }
 
     private func nearest(_ position: Double, _ points: [ActivityCharts.Point]) -> ActivityCharts.Point? {
         points.min { abs(x($0) - position) < abs(x($1) - position) }
-    }
-
-    private func callout(_ point: ActivityCharts.Point) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(channel.formatted(point.value)).font(.caption.weight(.semibold))
-            if channel != .altitude, let altitude = charts.series[.altitude],
-               let height = altitude.points.min(by: { abs($0.seconds - point.seconds) < abs($1.seconds - point.seconds) }) {
-                Text("Höhe \(ActivityFormat.meters(height.value))").font(.caption)
-            }
-            Text(verbatim: [ActivityFormat.distance(point.meters), ChartTime.clock(point.seconds)].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(.secondary)
-        }
-        .monospacedDigit()
-        .statsCallout()
     }
 }
 
@@ -287,33 +297,36 @@ private struct PowerDistributionChart: View {
 
     private var width: Double { Double(ActivityCharts.binWidth) }
 
+    private var touched: ActivityCharts.Bin? {
+        selected.flatMap { watts in power.distribution.first { Double($0.watts) <= watts && watts < Double($0.watts) + width } }
+    }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let touched {
+                ChartNumber(title: ChartTime.clock(Double(touched.seconds)),
+                            value: "\(touched.watts) – \(touched.watts + ActivityCharts.binWidth) W")
+            } else if let weighted = power.weighted {
+                ChartNumber(title: String(localized: "Gewichteter Ø"), value: "\(ActivityFormat.integer(weighted)) W")
+            }
+            chart
+        }
+    }
+
+    private var chart: some View {
         Chart {
             ForEach(power.distribution) { bin in
                 RectangleMark(xStart: .value("Leistung", Double(bin.watts) + width * 0.12),
                               xEnd: .value("Leistung", Double(bin.watts) + width * 0.88),
                               yStart: .value("Zeit", 0), yEnd: .value("Zeit", Double(bin.seconds) / 60))
                     .foregroundStyle(color(bin))
+                    .opacity(touched == nil || touched == bin ? 1 : 0.4)
                     .cornerRadius(2)
             }
             if let weighted = power.weighted {
                 RuleMark(x: .value("Leistung", weighted))
                     .foregroundStyle(Color.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        Text("Gewichteter Ø \(ActivityFormat.integer(weighted)) W").font(.caption.weight(.semibold))
-                    }
-            }
-            if let selected, let bin = power.distribution.first(where: { Double($0.watts) <= selected && selected < Double($0.watts) + width }) {
-                RuleMark(x: .value("Leistung", Double(bin.watts) + width / 2))
-                    .foregroundStyle(Color.secondary.opacity(0.5))
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: "\(bin.watts) – \(bin.watts + ActivityCharts.binWidth) W").font(.caption.weight(.semibold))
-                            Text(verbatim: ChartTime.clock(Double(bin.seconds))).font(.caption).monospacedDigit()
-                        }
-                        .statsCallout()
-                    }
             }
         }
         .chartXScale(domain: 0...(Double(power.distribution.last?.watts ?? 0) + width))
@@ -346,9 +359,24 @@ private struct PowerCurveChart: View {
     let power: ActivityCharts.Power
     @State private var selected: Double?
 
+    private var touched: ActivityCharts.Best? {
+        guard let selected, selected > 0 else { return nil }
+        return power.curve.min { abs(log(Double($0.seconds) / selected)) < abs(log(Double($1.seconds) / selected)) }
+    }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let best = touched ?? power.curve.first {
+                ChartNumber(title: touched == nil ? String(localized: "Maximum") : ChartTime.clock(Double(best.seconds)),
+                            value: "\(ActivityFormat.integer(best.watts)) W")
+            }
+            chart
+        }
+    }
+
+    private var chart: some View {
         let end = Double(power.curve.last?.seconds ?? 2)
-        Chart {
+        return Chart {
             ForEach(power.curve) { best in
                 LineMark(x: .value("Dauer", Double(best.seconds)), y: .value("Leistung", best.watts))
                     .foregroundStyle(.purple)
@@ -363,19 +391,11 @@ private struct PowerCurveChart: View {
                         Text(verbatim: "FTP \(ActivityFormat.integer(threshold)) W").font(.caption2.weight(.semibold)).foregroundStyle(.orange)
                     }
             }
-            if let selected, selected > 0,
-               let best = power.curve.min(by: { abs(log(Double($0.seconds) / selected)) < abs(log(Double($1.seconds) / selected)) }) {
-                RuleMark(x: .value("Dauer", Double(best.seconds)))
+            if let touched {
+                RuleMark(x: .value("Dauer", Double(touched.seconds)))
                     .foregroundStyle(Color.secondary.opacity(0.5))
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: "\(ActivityFormat.integer(best.watts)) W").font(.caption.weight(.semibold))
-                            Text(verbatim: ChartTime.clock(Double(best.seconds))).font(.caption).foregroundStyle(.secondary)
-                        }
-                        .monospacedDigit()
-                        .statsCallout()
-                    }
-                PointMark(x: .value("Dauer", Double(best.seconds)), y: .value("Leistung", best.watts)).foregroundStyle(.purple)
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                PointMark(x: .value("Dauer", Double(touched.seconds)), y: .value("Leistung", touched.watts)).foregroundStyle(.purple)
             }
         }
         .chartXScale(domain: 1...max(end, 2), type: .log)

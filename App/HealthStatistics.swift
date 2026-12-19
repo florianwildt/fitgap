@@ -52,16 +52,28 @@ struct HealthStatisticsReader: Sendable {
         return result
     }
 
-    /// Steps and walking and running distance of the whole interval from every source, including outside workouts;
-    /// Health removes overlaps between devices itself.
-    func everyday(_ interval: DateInterval) async -> Everyday {
-        Everyday(steps: await sum(.stepCount, .count(), in: interval),
-                 walkingMeters: await sum(.distanceWalkingRunning, .meter(), in: interval))
+    /// Steps and walking and running distance per day from every source, including outside workouts;
+    /// Health removes overlaps between devices itself. Nil when reading failed.
+    func everyday(_ range: DateInterval) async -> [StatsEntry]? {
+        do {
+            let steps = try await daily(.stepCount, .count(), in: range)
+            let meters = try await daily(.distanceWalkingRunning, .meter(), in: range)
+            return Set(steps.keys).union(meters.keys).sorted().map { StatsEntry(day: $0, steps: steps[$0], distanceMeters: meters[$0]) }
+        } catch {
+            return nil
+        }
     }
 
-    struct Everyday: Sendable, Equatable {
-        var steps: Double?
-        var walkingMeters: Double?
+    private func daily(_ identifier: HKQuantityTypeIdentifier, _ unit: HKUnit, in range: DateInterval) async throws -> [Date: Double] {
+        let predicate = HKQuery.predicateForSamples(withStart: range.start, end: range.end, options: .strictStartDate)
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(identifier), predicate: predicate), options: .cumulativeSum,
+            anchorDate: range.start, intervalComponents: DateComponents(day: 1))
+        var result: [Date: Double] = [:]
+        for day in try await query.result(for: store).statistics() {
+            if let value = day.sumQuantity()?.doubleValue(for: unit), value > 0, range.contains(day.startDate) { result[day.startDate] = value }
+        }
+        return result
     }
 
     private func sum(_ identifier: HKQuantityTypeIdentifier, _ unit: HKUnit, in interval: DateInterval) async -> Double? {
@@ -126,25 +138,20 @@ final class StatisticsModel: ObservableObject {
 
     @Published private(set) var entries: [StatsEntry] = []
     @Published private(set) var healthState = HealthState.off
-    @Published private(set) var everyday: [Int: HealthStatisticsReader.Everyday] = [:]
-    /// Everyday movement of past years up to today's date, for the comparison with the current year.
-    @Published private var everydayToDate: [Int: HealthStatisticsReader.Everyday] = [:]
+    /// Everyday movement by day, for the years read so far.
+    @Published private(set) var everyday: [StatsEntry] = []
     /// Year goals, kept on this device.
     @Published private(set) var goals: [StatsGoal] = StatisticsModel.loadGoals()
 
     private var fitgap: [StatsEntry] = []
     private var health: [StatsEntry] = []
     private var completedYears = Set<Int>()
+    private var everydayYears = Set<Int>()
     let reader = HealthStatisticsReader()
 
     var years: [Int] {
         let current = Calendar.current.component(.year, from: .now)
         return Set(entries.map { Calendar.current.component(.year, from: $0.date) } + [current]).sorted(by: >)
-    }
-
-    /// Everyday movement of the comparison year, cut at today's date when the period is.
-    func everydayComparison(_ period: StatsPeriod) -> HealthStatisticsReader.Everyday? {
-        period.comparison.flatMap { period.yearToDate ? everydayToDate[$0] : everyday[$0] }
     }
 
     func update(_ records: [ActivityRecord], hidden: Set<ActivityKey>) {
@@ -157,7 +164,7 @@ final class StatisticsModel: ObservableObject {
     /// Without a decision on access nothing is asked here; the user starts the request in the view.
     func loadHealth(enabled: Bool) async {
         guard enabled, HealthStatisticsReader.isAvailable else {
-            health = []; completedYears = []; everyday = [:]; everydayToDate = [:]; healthState = .off
+            health = []; completedYears = []; everyday = []; everydayYears = []; healthState = .off
             merge()
             return
         }
@@ -176,7 +183,20 @@ final class StatisticsModel: ObservableObject {
         merge()
     }
 
-    /// Completes missing Health totals and reads everyday movement for the shown years only.
+    /// Reads everyday movement of years not read yet.
+    func loadEveryday(years: [Int]) async {
+        guard healthState == .loaded else { return }
+        for year in years where !everydayYears.contains(year) {
+            everydayYears.insert(year)
+            // Health queries end with their task; closing a page must not drop the year.
+            let reader = reader
+            let days = await Task { await reader.everyday(YearSummary.range(year)) }.value
+            guard healthState == .loaded, let days else { everydayYears.remove(year); continue }
+            everyday = (everyday + days).sorted { $0.date < $1.date }
+        }
+    }
+
+    /// Completes missing Health totals for the shown years only.
     func complete(years: [Int]) async {
         guard healthState == .loaded else { return }
         for year in years where !completedYears.contains(year) {
@@ -188,10 +208,6 @@ final class StatisticsModel: ObservableObject {
             // Leaving the view or switching to the demo while reading drops the result.
             guard !Task.isCancelled, healthState == .loaded, health.count == count else { completedYears.remove(year); return }
             for (index, entry) in zip(indices, filled) { health[index] = entry }
-            everyday[year] = await reader.everyday(range)
-            if range.end <= .now {
-                everydayToDate[year] = await reader.everyday(DateInterval(start: range.start, end: YearSummary.sameDate(.now, inYear: year)))
-            }
         }
         merge()
     }

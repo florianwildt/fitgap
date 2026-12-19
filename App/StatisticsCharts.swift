@@ -66,7 +66,7 @@ struct StatisticsDetail: View {
                 Section {
                     // The metric only changes the charts, so it sits right above them.
                     Picker("Kennzahl", selection: $metric) {
-                        ForEach(StatsMetric.allCases) { Text($0.shortTitle).tag($0).accessibilityLabel($0.title) }
+                        ForEach(StatsMetric.workoutMetrics) { Text($0.shortTitle).tag($0).accessibilityLabel($0.title) }
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("stats-metric")
@@ -127,17 +127,14 @@ struct StatisticsDetail: View {
                     Text("Bestwerte")
                 }
             }
-            if scope == .all, let everyday = stats.everyday[period.year] {
-                let before = stats.everydayComparison(period)
+            let everyday = period.summary(stats.everyday, categories: nil)
+            if scope == .all, everyday.count > 0 {
+                let before = period.comparisonSummary(stats.everyday, categories: nil)
                 Section {
-                    if let steps = everyday.steps {
-                        kpi(String(localized: "Schritte"), steps, before?.steps, year: period.comparison) {
-                            ActivityFormat.integer($0)
+                    ForEach([StatsMetric.steps, .distance]) { metric in
+                        if everyday.total(metric) > 0 {
+                            kpi(metric.everydayTitle, everyday.total(metric), before?.total(metric), year: before?.year, format: metric.formatted)
                         }
-                    }
-                    if let meters = everyday.walkingMeters {
-                        kpi(String(localized: "Geh- und Laufstrecke"), meters, before?.walkingMeters,
-                            year: period.comparison) { StatsMetric.distance.formatted($0) }
                     }
                 } header: {
                     Text("Alltag")
@@ -167,12 +164,12 @@ struct StatisticsDetail: View {
 
     /// Goals of the shown year: all of them for every sport, otherwise those of the filtered sport.
     private var shownGoals: [StatsGoal] {
-        stats.goals.filter { $0.year == period.year && (scope == .all || $0.category == scope.categories?.first) }
+        stats.goals.filter { !$0.isEveryday && $0.year == period.year && (scope == .all || $0.category == scope.categories?.first) }
     }
 
     /// The goal drawn in the year curve: same sport selection and metric.
     private var chartGoal: StatsGoal? {
-        stats.goals.first { $0.year == period.year && $0.category == scope.categories?.first && $0.statsMetric == metric }
+        stats.goals.first { !$0.isEveryday && $0.year == period.year && $0.category == scope.categories?.first && $0.statsMetric == metric }
     }
 
     @ViewBuilder
@@ -183,21 +180,7 @@ struct StatisticsDetail: View {
     }
 
     private func tile(title: String, symbol: String, value: String, raw: Double, previous: Double?, year: Int?) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Label(title, systemImage: symbol)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(value)
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if let previous, let year { ChangeText(value: raw, previous: previous, year: year) }
-        }
-        .accessibilityElement(children: .combine)
+        StatTile(title: title, symbol: symbol, value: value, raw: raw, previous: previous, year: year)
     }
 
     /// Filters every number and chart to one sport group; the same choice as in the sidebar.
@@ -217,7 +200,7 @@ struct StatisticsDetail: View {
     }
 
     /// Two even columns sized by the container, shared by the overview, sport and record tiles.
-    private static let tileColumns = [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
+    static let tileColumns = [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
 
     /// One sport group with its total, activity count and change to the comparison year; tapping filters to it.
     private func categoryTile(_ category: StatsCategory) -> some View {
@@ -354,12 +337,133 @@ struct StatisticsDetail: View {
             return model.activities.first { $0.key == key }.map { "\(date) · \($0.displayName)" } ?? date
         case .health(_, let source):
             return "\(date) · \(source)"
+        case .day:
+            return date
         }
     }
 
     @ViewBuilder private func missingNote(_ summary: YearSummary) -> some View {
         let missing = summary.missing(metric)
         if missing > 0 { Text("\(missing) Aktivitäten ohne Angabe für \(metric.title).") }
+    }
+}
+
+/// One number of an overview with its change to the comparison year.
+private struct StatTile: View {
+    let title: String
+    let symbol: String
+    let value: String
+    var raw = 0.0
+    var previous: Double?
+    var year: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Label(title, systemImage: symbol)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(value)
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if let previous, let year { ChangeText(value: raw, previous: previous, year: year) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Steps or distance on foot of a year from Apple Health, laid out like a sport: overview, goal, curve, months, calendar, bests.
+struct EverydayDetail: View {
+    @ObservedObject var stats: StatisticsModel
+    let period: StatsPeriod
+    let metric: StatsMetric
+    @State private var grown = false
+    @State private var editing: StatsGoal?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var goals: [StatsGoal] {
+        stats.goals.filter { $0.isEveryday && $0.year == period.year && $0.statsMetric == metric }
+    }
+
+    var body: some View {
+        let current = period.summary(stats.everyday, categories: nil)
+        let previous = period.comparisonSummary(stats.everyday, categories: nil)
+        let others = period.chartSummaries(stats.everyday, categories: nil)
+        List {
+            Section("Überblick") {
+                LazyVGrid(columns: StatisticsDetail.tileColumns, alignment: .leading, spacing: 14) {
+                    StatTile(title: metric.title, symbol: metric.symbol, value: metric.formatted(current.total(metric)),
+                             raw: current.total(metric), previous: previous?.total(metric), year: previous?.year)
+                    if let average = current.dailyAverage(metric) {
+                        StatTile(title: String(localized: "Ø pro Tag"), symbol: "calendar", value: metric.formatted(average),
+                                 raw: average, previous: previous?.dailyAverage(metric), year: previous?.year)
+                    }
+                }
+                .padding(.vertical, 6)
+            }
+            Section {
+                ForEach(goals) { goal in
+                    GoalRow(goal: goal, entries: stats.everyday) { editing = goal }
+                        .swipeActions {
+                            Button("Löschen", systemImage: "trash", role: .destructive) { stats.delete(goal) }
+                        }
+                }
+                // One year goal per page; further ones would only compete in the chart.
+                if goals.isEmpty {
+                    Button("Ziel hinzufügen", systemImage: "plus.circle") {
+                        editing = StatsGoal(year: period.year, category: nil, metric: metric, target: 0, everyday: true)
+                    }
+                    .accessibilityIdentifier("goal-add")
+                }
+            } header: {
+                Text("Ziele \(String(period.year))")
+            }
+            Section("Jahresverlauf") {
+                YearCurveChart(current: current, others: others, period: period, metric: metric, goal: goals.first,
+                               progress: grown ? 1 : 0)
+            }
+            Section("Monate") {
+                MonthChart(current: current, others: others, metric: metric, progress: grown ? 1 : 0)
+            }
+            Section("Aktivitätskalender") {
+                CalendarChart(summary: current, metric: metric, progress: grown ? 1 : 0)
+            }
+            Section("Bestwerte") {
+                if let day = current.best(metric) {
+                    best(String(localized: "Bester Tag"), metric.value(day), day.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
+                }
+                let months = current.monthly(metric)
+                if let value = months.max(), value > 0, let index = months.firstIndex(of: value) {
+                    best(String(localized: "Bester Monat"), value, current.calendar.standaloneMonthSymbols[index])
+                }
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: "\(period)-\(stats.everyday.count)")
+        .navigationTitle("\(metric.everydayTitle) \(String(period.year))")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { goal in
+            GoalEditor(goal: goal, isNew: goal.target == 0, save: stats.save, delete: stats.delete)
+        }
+        // The charts may show more years than the list compares.
+        .task(id: [period.year] + period.chartYears) { await stats.loadEveryday(years: [period.year] + period.chartYears) }
+        .onAppear {
+            guard !grown else { return }
+            if reduceMotion { grown = true } else { withAnimation(.smooth(duration: 0.9)) { grown = true } }
+        }
+    }
+
+    private func best(_ title: String, _ value: Double, _ date: String) -> some View {
+        LabeledContent {
+            Text(metric.formatted(value)).monospacedDigit()
+        } label: {
+            Text(title)
+            Text(date)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -652,16 +756,17 @@ private struct CategoryChart: View {
     }
 }
 
-/// Every day of the year as a square, coloured by training time.
+/// Every day of the year as a square, coloured by training time or another metric.
 private struct CalendarChart: View {
     let summary: YearSummary
+    var metric = StatsMetric.duration
     let progress: Double
 
     private struct Day: Identifiable {
         let id: Int
         let column: Int
         let row: Int
-        let minutes: Double
+        let value: Double
     }
 
     private var days: [Day] {
@@ -669,23 +774,23 @@ private struct CalendarChart: View {
         let range = YearSummary.range(summary.year, calendar: calendar)
         let count = calendar.dateComponents([.day], from: range.start, to: range.end).day ?? 365
         let offset = (calendar.component(.weekday, from: range.start) - calendar.firstWeekday + 7) % 7
-        let daily = summary.daily(.duration)
+        let daily = summary.daily(metric)
         return (0..<count).map { index in
-            Day(id: index, column: (index + offset) / 7, row: (index + offset) % 7, minutes: (daily[index + 1] ?? 0) / 60)
+            Day(id: index, column: (index + offset) / 7, row: (index + offset) % 7, value: metric.plotted(daily[index + 1] ?? 0))
         }
     }
 
     var body: some View {
         let days = days
-        let maximum = max(days.map(\.minutes).max() ?? 1, 1)
+        let maximum = max(days.map(\.value).max() ?? 0, .leastNonzeroMagnitude)
         let symbols = Calendar.current.shortStandaloneWeekdaySymbols
         let first = Calendar.current.firstWeekday - 1
         let labels = (0..<7).map { symbols[(first + $0) % 7] }
         Chart(days) { day in
             RectangleMark(xStart: .value("Woche", Double(day.column)), xEnd: .value("Woche", Double(day.column) + 0.85),
                           yStart: .value("Tag", Double(day.row)), yEnd: .value("Tag", Double(day.row) + 0.85))
-                .foregroundStyle(day.minutes > 0
-                    ? Color.accentColor.opacity(0.25 + 0.75 * min(1, day.minutes / maximum) * progress)
+                .foregroundStyle(day.value > 0
+                    ? Color.accentColor.opacity(0.25 + 0.75 * min(1, day.value / maximum) * progress)
                     : Color.secondary.opacity(0.12))
         }
         .chartYScale(domain: .automatic(includesZero: true, reversed: true))
@@ -761,6 +866,7 @@ struct StreakView: View {
         switch entry.origin {
         case .fitgap(let key): model.activities.first { $0.key == key }?.displayName ?? entry.category.title
         case .health(_, let source): "\(entry.category.title) · \(source)"
+        case .day: entry.category.title
         }
     }
 }

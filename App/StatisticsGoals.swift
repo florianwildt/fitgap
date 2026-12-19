@@ -9,6 +9,7 @@ extension StatsMetric {
         case .ascent: "mountain.2"
         case .count: "number"
         case .energy: "flame"
+        case .steps: "shoeprints.fill"
         }
     }
 
@@ -22,9 +23,15 @@ extension StatsMetric {
     }
 }
 
+extension StatsMetric {
+    /// Title of an everyday page; distance covers walking and running.
+    var everydayTitle: String { self == .steps ? title : String(localized: "Geh- und Laufstrecke") }
+}
+
 extension StatsGoal {
     var title: String {
-        "\(category?.title ?? String(localized: "Alle Sportarten")) · \(statsMetric.title)"
+        if isEveryday { return statsMetric.everydayTitle }
+        return "\(category?.title ?? String(localized: "Alle Sportarten")) · \(statsMetric.title)"
     }
 
     var symbol: String { category?.symbol ?? statsMetric.symbol }
@@ -110,15 +117,20 @@ struct GoalEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Sportart", selection: $goal.category) {
-                        Label("Alle Sportarten", systemImage: "chart.bar.xaxis").tag(StatsCategory?.none)
-                        ForEach(StatsCategory.allCases) { category in
-                            Label(category.title, systemImage: category.symbol).tag(StatsCategory?.some(category))
+                    // An everyday goal belongs to its page: steps or distance.
+                    if goal.isEveryday {
+                        LabeledContent("Kennzahl", value: goal.title)
+                    } else {
+                        Picker("Sportart", selection: $goal.category) {
+                            Label("Alle Sportarten", systemImage: "chart.bar.xaxis").tag(StatsCategory?.none)
+                            ForEach(StatsCategory.allCases) { category in
+                                Label(category.title, systemImage: category.symbol).tag(StatsCategory?.some(category))
+                            }
                         }
-                    }
-                    Picker("Kennzahl", selection: Binding(get: { goal.statsMetric }, set: { goal.metric = $0.rawValue })) {
-                        ForEach(StatsMetric.allCases) { metric in
-                            Label(metric.title, systemImage: metric.symbol).tag(metric)
+                        Picker("Kennzahl", selection: Binding(get: { goal.statsMetric }, set: { goal.metric = $0.rawValue })) {
+                            ForEach(StatsMetric.workoutMetrics) { metric in
+                                Label(metric.title, systemImage: metric.symbol).tag(metric)
+                            }
                         }
                     }
                     LabeledContent("Ziel") {

@@ -370,4 +370,7 @@
 "Leistungskurve" = "Power curve";
 "Leistungszonen" = "Power zones";
 "Zone %lld" = "Zone %lld";
-"Gewichteter Ø %@ W" = "Weighted avg. %@ W";
+"Gewichteter Ø" = "Weighted avg.";
+"Ø pro Tag" = "Daily average";
+"Bester Tag" = "Best day";
+"Bester Monat" = "Best month";

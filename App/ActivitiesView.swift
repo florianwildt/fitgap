@@ -299,9 +299,10 @@ struct ActivitiesView: View {
         } detail: {
             Group {
             if let selected, let activity = model.activities.first(where: { $0.key == selected }) {
-                ActivityDetailView(model: model, initial: activity)
+                // Its own identity per activity: the reused view lost its loading task when the previous one closed.
+                ActivityDetailView(model: model, initial: activity).id(activity.key)
             } else if let selectedHealth, let workout = otherWorkouts.first(where: { $0.id == selectedHealth }) {
-                HealthWorkoutDetailView(workout: workout)
+                HealthWorkoutDetailView(workout: workout).id(workout.id)
             } else {
                 ContentUnavailableView("Aktivität auswählen", systemImage: "figure.outdoor.cycle",
                     description: Text("Wähle links eine Aktivität, um ihre Details zu sehen."))

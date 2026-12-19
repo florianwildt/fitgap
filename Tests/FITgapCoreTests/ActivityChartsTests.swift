@@ -80,3 +80,20 @@ private func records(_ seconds: Range<Int>, _ update: (Int, inout FITActivity.Re
         #expect(abs(Double(seconds) - charts.totalSeconds) <= 1)
     }
 }
+
+@Test func chartsShowOnlyChannelsWithContentForAnySport() {
+    // Strength training: heart rate, a speed sensor at zero and a level altitude.
+    let strength = ActivityCharts(records: records(0..<600) { second, record in
+        record.heartRate = 100 + Double(second % 20)
+        record.speed = 0; record.cadence = 0; record.power = 0; record.altitudeMeters = 120
+    })
+    #expect(Set(strength.series.keys) == [.heartRate])
+    #expect(strength.totalMeters == nil)
+    // Run without power.
+    let run = ActivityCharts(records: records(0..<600) { second, record in
+        record.heartRate = 150; record.cadence = 85; record.speed = 3
+        record.distanceMeters = Double(second) * 3; record.altitudeMeters = Double(second) / 20
+    })
+    #expect(Set(run.series.keys) == [.heartRate, .cadence, .speed, .altitude])
+    #expect(run.power == nil)
+}

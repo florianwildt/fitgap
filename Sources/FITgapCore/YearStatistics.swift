@@ -34,6 +34,8 @@ public struct StatsEntry: Sendable, Equatable, Identifiable {
         case fitgap(ActivityKey)
         /// Apple Health workout with its UUID and the name of the app that saved it.
         case health(UUID, String)
+        /// One day of everyday movement from Apple Health; never mixed with workouts.
+        case day(Date)
     }
 
     public let origin: Origin
@@ -45,6 +47,8 @@ public struct StatsEntry: Sendable, Equatable, Identifiable {
     public var distanceMeters: Double?
     public var ascentMeters: Double?
     public var energyKilocalories: Double?
+    /// Only for days of everyday movement.
+    public var steps: Double?
 
     public var id: Origin { origin }
     public var date: Date { interval.start }
@@ -55,6 +59,12 @@ public struct StatsEntry: Sendable, Equatable, Identifiable {
         self.origin = origin; self.interval = interval; self.category = category; self.indoor = indoor
         self.duration = duration ?? interval.duration
         self.distanceMeters = distanceMeters; self.ascentMeters = ascentMeters; self.energyKilocalories = energyKilocalories
+    }
+
+    /// Steps and distance on foot of one day, including outside workouts.
+    public init(day: Date, steps: Double?, distanceMeters: Double?) {
+        self.init(origin: .day(day), interval: DateInterval(start: day, duration: 0), category: .walking, distanceMeters: distanceMeters)
+        self.steps = steps
     }
 
     /// Statistics entry of a downloaded FITgap activity; nil until its FIT summary is read.
@@ -98,8 +108,11 @@ public enum StatsMerge {
 
 /// What the charts measure.
 public enum StatsMetric: String, CaseIterable, Sendable, Identifiable {
-    case distance, duration, ascent, count, energy
+    case distance, duration, ascent, count, energy, steps
     public var id: String { rawValue }
+
+    /// The metrics of workouts; steps exist for everyday movement only.
+    public static let workoutMetrics: [StatsMetric] = [.distance, .duration, .ascent, .count, .energy]
 
     public func value(_ entry: StatsEntry) -> Double {
         switch self {
@@ -108,6 +121,7 @@ public enum StatsMetric: String, CaseIterable, Sendable, Identifiable {
         case .ascent: entry.ascentMeters ?? 0
         case .count: 1
         case .energy: entry.energyKilocalories ?? 0
+        case .steps: entry.steps ?? 0
         }
     }
 }
@@ -150,6 +164,7 @@ public struct YearSummary: Sendable, Equatable {
         case .distance: entries.filter { $0.distanceMeters == nil }.count
         case .ascent: entries.filter { $0.ascentMeters == nil }.count
         case .energy: entries.filter { $0.energyKilocalories == nil }.count
+        case .steps: entries.filter { $0.steps == nil }.count
         case .duration, .count: 0
         }
     }
@@ -177,6 +192,12 @@ public struct YearSummary: Sendable, Equatable {
             total += value
             return (day, total)
         }
+    }
+
+    /// Average of the days that have a value.
+    public func dailyAverage(_ metric: StatsMetric) -> Double? {
+        let values = daily(metric).values.filter { $0 > 0 }
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 
     public func byCategory(_ metric: StatsMetric) -> [(category: StatsCategory, value: Double)] {
@@ -232,12 +253,17 @@ public struct StatsGoal: Codable, Sendable, Equatable, Identifiable {
     /// nil counts every sport.
     public var category: StatsCategory?
     public var metric: String
-    /// In the metric's base unit: metres, seconds, count or kcal.
+    /// In the metric's base unit: metres, seconds, count, kcal or steps.
     public var target: Double
+    /// True counts everyday movement instead of workouts; missing in goals saved before 0.6.0.
+    public var everyday: Bool?
 
-    public init(id: UUID = UUID(), year: Int, category: StatsCategory?, metric: StatsMetric, target: Double) {
+    public init(id: UUID = UUID(), year: Int, category: StatsCategory?, metric: StatsMetric, target: Double, everyday: Bool = false) {
         self.id = id; self.year = year; self.category = category; self.metric = metric.rawValue; self.target = target
+        self.everyday = everyday ? true : nil
     }
+
+    public var isEveryday: Bool { everyday == true }
 
     public var statsMetric: StatsMetric { StatsMetric(rawValue: metric) ?? .distance }
 }
