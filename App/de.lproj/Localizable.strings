@@ -57,10 +57,10 @@
 "Wahoo-Aktivität" = "Wahoo-Aktivität";
 "Demo ausprobieren" = "Demo ausprobieren";
 "Demo – Beispieldaten" = "Demo – Beispieldaten";
-"Synthetische Aktivitäten ohne Anbieteranmeldung. Echte Konten und Daten bleiben getrennt; Anbieterzugriffe sind pausiert." = "Synthetische Aktivitäten ohne Anbieteranmeldung. Echte Konten und Daten bleiben getrennt; Anbieterzugriffe sind pausiert.";
+"Beispielaktivitäten ohne Anbieteranmeldung. Echte Konten und Daten bleiben getrennt; Anbieterzugriffe sind pausiert." = "Beispielaktivitäten ohne Anbieteranmeldung. Echte Konten und Daten bleiben getrennt; Anbieterzugriffe sind pausiert.";
 "Demo zurücksetzen" = "Demo zurücksetzen";
 "Demo beenden" = "Demo beenden";
-"Kernfunktionen mit synthetischen Aktivitäten und lokalen FIT-Dateien ausprobieren. Kein Konto bei einer Datenquelle erforderlich." = "Kernfunktionen mit synthetischen Aktivitäten und lokalen FIT-Dateien ausprobieren. Kein Konto bei einer Datenquelle erforderlich.";
+"Kernfunktionen mit Beispielaktivitäten und lokalen FIT-Dateien ausprobieren. Kein Konto bei einer Datenquelle erforderlich." = "Kernfunktionen mit Beispielaktivitäten und lokalen FIT-Dateien ausprobieren. Kein Konto bei einer Datenquelle erforderlich.";
 "Modus wird gewechselt …" = "Modus wird gewechselt …";
 "Demo zurücksetzen?" = "Demo zurücksetzen?";
 "Nur Demo-Dateien, Demo-Kennzahlen, Demo-Markierungen und in Apple Health gesicherte Demo-Trainings werden zurückgesetzt. Echte Daten bleiben erhalten." = "Nur Demo-Dateien, Demo-Kennzahlen, Demo-Markierungen und in Apple Health gesicherte Demo-Trainings werden zurückgesetzt. Echte Daten bleiben erhalten.";
@@ -131,7 +131,7 @@
 "Neue Aktivitäten automatisch sichern" = "Neue Aktivitäten automatisch sichern";
 "FITgap schreibt Trainings nach Apple Health und liest dort Trainings und Messwerte, um Duplikate zu erkennen, die Statistik zu zeigen und Trainings anderer Apps anzuzeigen. Überschneidet sich ein vorhandenes Training (z. B. von Apple Watch, HealthFit oder der Anbieter-App) zeitlich mit einer Aktivität, wird sie übersprungen. Automatisch gesichert werden beim App-Start und nach jedem Abgleich alle Aktivitäten, die nach dem Einschalten beginnen oder geladen werden; ältere sicherst du über „Alle vergangenen Aktivitäten sichern“, in den Details oder per Auswahl." = "FITgap schreibt Trainings nach Apple Health und liest dort Trainings und Messwerte, um Duplikate zu erkennen, die Statistik zu zeigen und Trainings anderer Apps anzuzeigen. Überschneidet sich ein vorhandenes Training (z. B. von Apple Watch, HealthFit oder der Anbieter-App) zeitlich mit einer Aktivität, wird sie übersprungen. Automatisch gesichert werden beim App-Start und nach jedem Abgleich alle Aktivitäten, die nach dem Einschalten beginnen oder geladen werden; ältere sicherst du über „Alle vergangenen Aktivitäten sichern“, in den Details oder per Auswahl.";
 "Alle vergangenen Aktivitäten sichern" = "Alle vergangenen Aktivitäten sichern";
-"Demo: Die Beispielfahrten werden als synthetische Trainings in Apple Health gesichert und beim Zurücksetzen oder Beenden der Demo dort wieder entfernt. Automatisches Sichern ist in der Demo pausiert." = "Demo: Die Beispielfahrten werden als synthetische Trainings in Apple Health gesichert und beim Zurücksetzen oder Beenden der Demo dort wieder entfernt. Automatisches Sichern ist in der Demo pausiert.";
+"Demo: Die Beispielfahrten werden als Trainings in Apple Health gesichert und beim Zurücksetzen oder Beenden der Demo dort wieder entfernt. Automatisches Sichern ist in der Demo pausiert." = "Demo: Die Beispielfahrten werden als Trainings in Apple Health gesichert und beim Zurücksetzen oder Beenden der Demo dort wieder entfernt. Automatisches Sichern ist in der Demo pausiert.";
 "%lld Aktivitäten in Apple Health sichern?" = "%lld Aktivitäten in Apple Health sichern?";
 "Sichern" = "Sichern";
 "Aktivitäten, für die Health bereits ein Training enthält, werden übersprungen. Ein unterbrochener Export wird beim nächsten Öffnen fortgesetzt." = "Aktivitäten, für die Health bereits ein Training enthält, werden übersprungen. Ein unterbrochener Export wird beim nächsten Öffnen fortgesetzt.";

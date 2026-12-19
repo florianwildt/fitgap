@@ -17,7 +17,7 @@ public struct DemoLibrary: Sendable {
     private static let samples = [
         Sample(id: "recovery", date: "2026-06-15T07:00:00Z", duration: 1800),
         Sample(id: "endurance", date: "2026-06-13T09:30:00Z", duration: 3600),
-        Sample(id: "tempo", date: "2026-06-10T17:15:00Z", duration: 2400)
+        Sample(id: "tempo", date: "2026-06-10T17:15:00Z", duration: 2064)
     ]
 
     public func load() throws -> [ActivityRecord] {
@@ -34,6 +34,8 @@ public struct DemoLibrary: Sendable {
                 // The store never overwrites a saved original, so the outdated copy is removed first.
                 var refreshed = try restoring(library.deletingFile(for: records[index]))
                 refreshed.sharedAt = records[index].sharedAt
+                // A replaced ride may be longer or shorter than the one listed before.
+                if let sample = Self.samples.first(where: { $0.id == refreshed.remoteID }) { refreshed.duration = sample.duration }
                 records[index] = refreshed
             }
             for index in records.indices where records[index].needsMetrics {

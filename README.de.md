@@ -38,7 +38,7 @@ FITgap ist eine schlanke Open-Source-iPhone-App, die deine **Original-FIT-Dateie
 - **Integrität:** Downloads werden atomar gespeichert und vor dem Teilen per SHA-256 geprüft.
 - **Kostenlos testen:** FITgap ist für bis zu 10 Aktivitäten kostenlos, geladen oder importiert, mit allen Funktionen. Ein einmaliger In-App-Kauf lädt und importiert beliebig viele. Eine gezählte Aktivität bleibt gezählt, auch wenn ihre Datei gelöscht wird. Wer die frühere kostenpflichtige App gekauft hat, behält alles ohne erneuten Kauf.
 - **Bewertung:** Nach drei in Apple Health gesicherten Trainings bittet FITgap über den iOS-Dialog um eine Bewertung im App Store, höchstens einmal je Version und nie im Demo-Modus; ob er erscheint, entscheidet iOS.
-- **Demo-Modus:** App ohne Konto mit drei synthetischen Beispielfahrten samt Strecken ausprobieren, auch den Export nach Apple Health. Zurücksetzen oder Beenden der Demo entfernt die Demo-Trainings wieder aus Health.
+- **Demo-Modus:** App ohne Konto mit drei Beispielfahrten samt Strecken ausprobieren, auch den Export nach Apple Health. Zurücksetzen oder Beenden der Demo entfernt die Demo-Trainings wieder aus Health.
 - **Diagnoseprotokoll:** *Konten › Diagnose › Diagnoseprotokoll teilen*, ebenso unter jedem Hinweis in *Konten* und auf der Seite einer Datenquelle, übergibt eine lokale Textdatei ans Share Sheet, etwa als Anhang einer Support-E-Mail. Sie enthält Startzeiten (App-Version, Gerätemodell, iOS-Version, Anzahl der Aktivitäten), Beginn und Ergebnis von Verbindungen und Abgleichen angezeigte Fehler mit Fehlertyp sowie nicht in Apple Health gespeicherte Routen (fehlende Berechtigung „Trainingsrouten“ oder Speicherfehler); bei einer abgelehnten Anmeldung bei MyWhoosh oder Zwift den vom Anbieter genannten Grund und die Feldnamen der Antwort ohne Werte. Keine Tokens, Passwörter oder Trainingsinhalte. Sie entsteht nur auf dem Gerät und wird nie automatisch gesendet.
 
 ## Bauen und starten
@@ -84,11 +84,11 @@ Siehe die vollständige [Datenschutzerklärung](https://florianwildt.github.io/f
 | `Sources/FITgapCore/` | Anbieterzugriff, Schlüsselbund, Speicher, FIT-Kennzahlenleser, Demo-Daten |
 | `Sources/FITgapProbe/`, `Sources/WahooProbe/` | Kleine macOS-Kommandozeilenclients für API-Experimente |
 | `Tests/`, `AppTests/`, `AppUITests/` | Paket-, iOS- und UI-Tests |
-| `scripts/` | Hilfsskripte, z. B. `generate-demo-fit.py` für die synthetischen Demo-Dateien |
+| `scripts/` | Hilfsskripte, z. B. `generate-demo-fit.py` für die Demo-Dateien |
 | `Assets/` | Marken- und App-Store-Grafiken |
 | `docs/` | Projektwebsite (GitHub Pages) |
 
-Die mitgelieferten Demo-FITs enthalten keine persönlichen Daten und keine echten GPS-Positionen; es sind virtuelle Fahrten auf erfundenen Runden im offenen Südpazifik. Sie wurden synthetisch mit Garmins offiziellem Python-FIT-SDK erzeugt, das nur ein Entwicklungswerkzeug und keine App-Abhängigkeit ist.
+Die mitgelieferten Demo-FITs enthalten keine echten GPS-Positionen. Zwei sind synthetische virtuelle Fahrten auf erfundenen Runden im offenen Südpazifik; die dritte ist eine echte Zwift-Fahrt des Entwicklers, reduziert auf die Messreihen, mit erfundenem Datum und Positionen in der Spielwelt. Sie wurden mit Garmins offiziellem Python-FIT-SDK erzeugt, das nur ein Entwicklungswerkzeug und keine App-Abhängigkeit ist.
 
 ## Mitwirken
 

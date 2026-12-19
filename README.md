@@ -38,7 +38,7 @@ FITgap is a small, open-source iPhone app that downloads your **original FIT fil
 - **Integrity:** Downloads are stored atomically and verified with SHA-256 before sharing.
 - **Free to try:** FITgap is free for up to 10 activities, downloaded or imported, with every feature. A one-time in-app purchase loads and imports any number. Once counted, an activity stays counted, also after its file is deleted. Customers of the former paid app keep everything without buying again.
 - **Rating:** After three workouts saved to Apple Health, FITgap asks for an App Store rating through the iOS dialog, at most once per version and never in demo mode; iOS decides whether it appears.
-- **Demo mode:** Try the app without an account using three synthetic sample rides with routes, including the Apple Health export. Resetting or ending the demo removes the demo workouts from Health.
+- **Demo mode:** Try the app without an account using three sample rides with routes, including the Apple Health export. Resetting or ending the demo removes the demo workouts from Health.
 - **Diagnostics log:** *Accounts › Diagnostics › Share Diagnostics Log*, also below every notice in *Accounts* and on a data source's page, hands a local text file to the share sheet, for example to attach it to a support email. It holds launch timings (app version, device model, iOS version, number of activities), start and result of connections and syncs, shown errors with their error type and routes not saved to Apple Health (missing Workout Routes permission or a failed save); for a sign-in rejected by MyWhoosh or Zwift the reason the provider gave and the response's field names without values. No tokens, passwords or workout content. It is only written on the device and never sent automatically.
 
 ## Build and run
@@ -84,11 +84,11 @@ See the full [Privacy Policy](https://florianwildt.github.io/fitgap/privacy/en/)
 | `Sources/FITgapCore/` | Provider access, keychain, storage, FIT summary reader, demo data |
 | `Sources/FITgapProbe/`, `Sources/WahooProbe/` | Small macOS command-line clients for API experiments |
 | `Tests/`, `AppTests/`, `AppUITests/` | Package, iOS and UI tests |
-| `scripts/` | Helper scripts, e.g. `generate-demo-fit.py` for the synthetic demo files |
+| `scripts/` | Helper scripts, e.g. `generate-demo-fit.py` for the demo files |
 | `Assets/` | Brand and App Store artwork |
 | `docs/` | Project website (GitHub Pages) |
 
-The bundled demo FITs contain no personal data or real GPS positions; they are virtual rides on made-up loops in the open South Pacific. They were generated synthetically with Garmin's official Python FIT SDK, which is only a development tool and not an app dependency.
+The bundled demo FITs contain no real GPS positions. Two are synthetic virtual rides on made-up loops in the open South Pacific; the third is a real Zwift ride contributed by the developer, reduced to its measurement series, with a made-up date and positions in the game world. They were generated with Garmin's official Python FIT SDK, which is only a development tool and not an app dependency.
 
 ## Contributing
 

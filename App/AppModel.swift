@@ -448,7 +448,7 @@ final class AppModel: ObservableObject {
         "org.fitgap.\(record.source.rawValue).\(record.remoteID)"
     }
 
-    /// Demo workouts are synthetic, so they leave Apple Health with the demo: on reset and when it ends.
+    /// Demo workouts are samples, not the user's own, so they leave Apple Health with the demo: on reset and when it ends.
     /// Returns the error message when Health refused; the marks then stay, so the list keeps showing what is in Health.
     private func removeDemoWorkouts() async -> String? {
         guard isDemo, activities.contains(where: { $0.health != nil }) else { return nil }

@@ -75,9 +75,13 @@ private func records(_ seconds: Range<Int>, _ update: (Int, inout FITActivity.Re
         let charts = ActivityCharts(try FITActivity.read(Data(contentsOf: url)))
         #expect(charts.series[.heartRate] != nil)
         #expect(charts.totalMeters != nil)
-        // The demo records every 30 seconds; the whole time still counts.
-        let seconds = try #require(charts.power).distribution.reduce(0) { $0 + $1.seconds }
-        #expect(abs(Double(seconds) - charts.totalSeconds) <= 1)
+        // The demo shows every chart, and none of them as a flat line.
+        #expect(Set(charts.series.keys) == Set(ActivityCharts.Channel.allCases))
+        for (channel, series) in charts.series {
+            let values = series.points.map(\.value)
+            #expect(try #require(values.max()) - (try #require(values.min())) > 1, "\(id) \(channel)")
+        }
+        #expect(try #require(charts.power).distribution.filter { $0.seconds > 0 }.count > 2)
     }
 }
 
@@ -96,4 +100,16 @@ private func records(_ seconds: Range<Int>, _ update: (Int, inout FITActivity.Re
     })
     #expect(Set(run.series.keys) == [.heartRate, .cadence, .speed, .altitude])
     #expect(run.power == nil)
+}
+
+@Test func powerOfSparseRecordingsCountsTheWholeTime() throws {
+    // One value every 30 seconds still covers the time until the next one.
+    let ride = stride(from: 0, through: 1800, by: 30).map { second in
+        var record = FITActivity.Record(at: start.addingTimeInterval(Double(second)))
+        record.power = 160
+        return record
+    }
+    let power = try #require(ActivityCharts(records: ride).power)
+    #expect(power.distribution.reduce(0) { $0 + $1.seconds } == 1801)
+    #expect(power.curve.first { $0.seconds == 1200 }?.watts == 160)
 }
