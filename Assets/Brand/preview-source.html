@@ -40,12 +40,14 @@
   body.p .text{align-items:center;text-align:center;gap:14px;margin-bottom:40px}
   body.p .badge{align-self:center;font-size:17px;padding:7px 16px}
   body.p h1{font-size:46px}
-  body.p p{font-size:22px;max-width:520px}
+  /* two even lines; their space stays reserved, so a tall phone always reaches the bottom edge */
+  body.p p{font-size:22px;max-width:520px;min-height:2.5em;text-wrap:balance}
   body.p .shot{flex:1;align-items:flex-start;justify-content:center;width:100%}
   /* tall phone screenshot: runs off the bottom edge */
   body.p .shot img{--bez:12px;width:560px;max-width:100%;height:auto;border-radius:64px;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
   /* shorter screenshot (iPhone Duo): whole frame, centred in the space left */
   body.p.short{padding-bottom:48px}
+  body.p.short p{min-height:0}
   body.p.short .shot{align-items:center}
   body.p.short .shot img{width:auto;height:auto;max-width:100%;max-height:100%;border-bottom:12px solid #111;border-radius:48px}
 
@@ -76,7 +78,7 @@
       de: ['Neu: Satellitenkarte', 'Deine Fahrten auf der Karte', 'Jede Aktivität mit Strecke – Standard oder Satellit, nach Tempo eingefärbt.']
     },
     detail: {
-      en: ['FIT to Apple Health', 'Every detail, straight into Health', 'The complete time series of the FIT file – without duplicates.'],
+      en: ['FIT to Apple Health', 'Every detail in Health', 'The complete time series of the FIT file – without duplicates.'],
       de: ['FIT nach Apple Health', 'Alle Details direkt in Health', 'Die komplette Zeitreihe der FIT-Datei – ohne Dubletten.']
     },
     duo: {
