@@ -357,3 +357,17 @@
 "%lld nicht lesbar" = "%lld nicht lesbar";
 "%@ und %lld weitere" = "%@ und %lld weitere";
 "Nicht lesbar: %@" = "Nicht lesbar: %@";
+"Verlauf" = "Verlauf";
+"Messwert" = "Messwert";
+"Achse" = "Achse";
+"Herzfrequenz" = "Herzfrequenz";
+"Leistung" = "Leistung";
+"Trittfrequenz" = "Trittfrequenz";
+"Geschwindigkeit" = "Geschwindigkeit";
+"Maximum" = "Maximum";
+"Höhe %@" = "Höhe %@";
+"Leistungsverteilung" = "Leistungsverteilung";
+"Leistungskurve" = "Leistungskurve";
+"Leistungszonen" = "Leistungszonen";
+"Zone %lld" = "Zone %lld";
+"Gewichteter Ø %@ W" = "Gewichteter Ø %@ W";

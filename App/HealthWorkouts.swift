@@ -308,7 +308,32 @@ struct HealthWorkoutReader: Sendable {
         export.cycles = details?.strokes ?? details?.steps
         export.poolLengthMeters = details?.lapLength
         export.productName = item.sourceName
+        export.records = try await records(workout)
 
+        let events = (workout.workoutEvents ?? []).sorted { $0.dateInterval.start < $1.dateInterval.start }
+        export.laps = events.filter { $0.type == .lap }.map(\.dateInterval)
+        export.pauses = Self.pauses(workout)
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("HealthFIT", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let stamp = workout.startDate.formatted(.verbatim("\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)",
+                                                          timeZone: .current, calendar: Calendar(identifier: .gregorian)))
+        let name = "\(item.name) \(item.sourceName) \(stamp)".components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>")).joined(separator: "-")
+        let url = folder.appendingPathComponent(name).appendingPathExtension("fit")
+        try FITWriter.encode(export).write(to: url, options: .atomic)
+        return url
+    }
+
+    /// Chart data from the samples Health keeps for the workout.
+    func charts(_ id: UUID) async -> ActivityCharts? {
+        let query = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: [], limit: 1)
+        guard let workout = try? await query.result(for: store).first, let records = try? await records(workout) else { return nil }
+        return ActivityCharts(records: records, timerEvents: Self.pauses(workout).map { .init(date: $0.start, running: false) })
+    }
+
+    /// One record per second that has a value, from every series Health keeps for the workout and its route.
+    private func records(_ workout: HKWorkout) async throws -> [FITActivity.Record] {
         var records: [Int: FITActivity.Record] = [:]
         func set(_ date: Date, _ update: (inout FITActivity.Record) -> Void) {
             let second = Int(date.timeIntervalSince1970.rounded(.down))
@@ -338,30 +363,23 @@ struct HealthWorkoutReader: Sendable {
                 if record.speed == nil, location.speed >= 0 { record.speed = location.speed }
             }
         }
-        export.records = records.values.sorted { $0.date < $1.date }
+        return records.values.sorted { $0.date < $1.date }
+    }
 
+    private static func pauses(_ workout: HKWorkout) -> [DateInterval] {
         let events = (workout.workoutEvents ?? []).sorted { $0.dateInterval.start < $1.dateInterval.start }
-        export.laps = events.filter { $0.type == .lap }.map(\.dateInterval)
+        var pauses: [DateInterval] = []
         var pausedAt: Date?
         for event in events {
             switch event.type {
             case .pause, .motionPaused: pausedAt = pausedAt ?? event.dateInterval.start
             case .resume, .motionResumed:
-                if let start = pausedAt, event.dateInterval.start > start { export.pauses.append(DateInterval(start: start, end: event.dateInterval.start)) }
+                if let start = pausedAt, event.dateInterval.start > start { pauses.append(DateInterval(start: start, end: event.dateInterval.start)) }
                 pausedAt = nil
             default: break
             }
         }
-
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("HealthFIT", isDirectory: true)
-        try? FileManager.default.removeItem(at: folder)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let stamp = workout.startDate.formatted(.verbatim("\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)",
-                                                          timeZone: .current, calendar: Calendar(identifier: .gregorian)))
-        let name = "\(item.name) \(item.sourceName) \(stamp)".components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>")).joined(separator: "-")
-        let url = folder.appendingPathComponent(name).appendingPathExtension("fit")
-        try FITWriter.encode(export).write(to: url, options: .atomic)
-        return url
+        return pauses
     }
 
     /// Every value of a type during the workout, from the samples the app attached to it, else from all sources.
@@ -440,6 +458,7 @@ struct HealthWorkoutReader: Sendable {
 struct HealthWorkoutDetailView: View {
     let workout: HealthWorkout
     @State private var details: HealthWorkoutDetails?
+    @State private var charts: ActivityCharts?
     @State private var loadedID: UUID?
     @State private var read = false
     @State private var needsAccess = false
@@ -458,6 +477,13 @@ struct HealthWorkoutDetailView: View {
             RouteSection(id: workout.id.uuidString, title: workout.name, expected: workout.hasRoute || !(details?.route.isEmpty ?? true),
                          virtual: false, route: details?.route ?? [], read: read, photos: photos)
             PhotoSection(photos: photos) { photosReload += 1 }
+            ActivityCurveSection(charts: charts, expected: false, totals: [
+                .heartRate: .init(average: details?.heartRate.average, maximum: details?.heartRate.maximum),
+                .power: .init(average: details?.power.average, maximum: details?.power.maximum),
+                .cadence: .init(average: details?.cadence.average, maximum: details?.cadence.maximum),
+                .speed: .init(average: details?.speed.average ?? averageSpeed, maximum: details?.speed.maximum),
+                .altitude: .init(ascent: workout.ascentMeters)
+            ])
             Section {
                 row("Sportart", workout.name)
                 row("Start", workout.date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute()))
@@ -492,6 +518,7 @@ struct HealthWorkoutDetailView: View {
             } footer: {
                 if !read { Text("Messwerte werden aus Apple Health gelesen …") }
             }
+            PowerChartSections(power: charts?.power)
             if let details, details.laps > 0 || details.pauses > 0 || details.temperature != nil || details.humidity != nil || details.mets != nil {
                 Section {
                     if details.laps > 0 { row("Runden", String(details.laps)) }
@@ -527,7 +554,7 @@ struct HealthWorkoutDetailView: View {
         }
         .task(id: "\(workout.id)-\(reload)") {
             // Side by side the details view stays while the selection changes, so the last values are cleared.
-            if loadedID != workout.id { details = nil }
+            if loadedID != workout.id { details = nil; charts = nil }
             read = false
             needsAccess = await reader.needsRequest()
             let loaded = await reader.details(workout.id)
@@ -536,6 +563,9 @@ struct HealthWorkoutDetailView: View {
             loadedID = workout.id
             read = true
             photosReload += 1
+            let curves = await reader.charts(workout.id)
+            guard !Task.isCancelled else { return }
+            charts = curves
         }
         .task(id: "\(workout.id)-\(photosReload)") {
             let track = details?.track ?? []

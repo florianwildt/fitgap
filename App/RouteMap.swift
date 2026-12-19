@@ -103,12 +103,13 @@ struct RouteSection: View {
         "\(model.libraryGeneration)-\(activity.id)-\(activity.status == .available ? activity.receipt?.sha256 ?? "" : "")"
     }
 
-    /// Reads the positions off the main thread; empty when the file is missing or has no route.
-    static func load(_ activity: ActivityRecord, model: AppModel) async -> [FITActivity.Coordinate] {
-        guard activity.status == .available else { return [] }
+    /// Reads the positions and chart data in one pass off the main thread; empty when the file is missing.
+    static func load(_ activity: ActivityRecord, model: AppModel) async -> (route: [FITActivity.Coordinate], charts: ActivityCharts?) {
+        guard activity.status == .available else { return ([], nil) }
         let library = model.library
         return await Task.detached(priority: .userInitiated) {
-            (try? library.activity(for: activity))?.route() ?? []
+            guard let file = try? library.activity(for: activity) else { return ([], nil) }
+            return (file.route(), ActivityCharts(file))
         }.value
     }
 }

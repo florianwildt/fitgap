@@ -357,3 +357,17 @@
 "%lld nicht lesbar" = "%lld unreadable";
 "%@ und %lld weitere" = "%@ and %lld more";
 "Nicht lesbar: %@" = "Unreadable: %@";
+"Verlauf" = "Chart";
+"Messwert" = "Measurement";
+"Achse" = "Axis";
+"Herzfrequenz" = "Heart rate";
+"Leistung" = "Power";
+"Trittfrequenz" = "Cadence";
+"Geschwindigkeit" = "Speed";
+"Maximum" = "Maximum";
+"Höhe %@" = "Altitude %@";
+"Leistungsverteilung" = "Power distribution";
+"Leistungskurve" = "Power curve";
+"Leistungszonen" = "Power zones";
+"Zone %lld" = "Zone %lld";
+"Gewichteter Ø %@ W" = "Weighted avg. %@ W";

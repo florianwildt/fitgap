@@ -85,6 +85,8 @@ public struct FITActivity: Sendable {
     public struct TimerEvent: Sendable {
         public let date: Date
         public let running: Bool
+
+        public init(date: Date, running: Bool) { self.date = date; self.running = running }
     }
 
     public var device = Device()

@@ -8,6 +8,7 @@ struct ActivityDetailView: View {
     @State private var confirmOverlap = false
     @State private var route: [FITActivity.Coordinate] = []
     @State private var routeRead = false
+    @State private var charts: ActivityCharts?
     @StateObject private var photos = ActivityPhotos()
     @State private var photosReload = 0
 
@@ -19,6 +20,13 @@ struct ActivityDetailView: View {
         List {
             RouteSection(activity: activity, route: route, read: routeRead, photos: photos)
             PhotoSection(photos: photos) { photosReload += 1 }
+            ActivityCurveSection(charts: charts, expected: !routeRead && ActivityCurveSection.hasSeries(activity), totals: [
+                .heartRate: .init(average: metrics?.averageHeartRate, maximum: metrics?.maximumHeartRate),
+                .power: .init(average: metrics?.averagePowerWatts, maximum: metrics?.maximumPowerWatts),
+                .cadence: .init(average: metrics?.averageCadence, maximum: metrics?.maximumCadence),
+                .speed: .init(average: metrics?.averageSpeedMetersPerSecond, maximum: metrics?.maximumSpeedMetersPerSecond),
+                .altitude: .init(ascent: metrics?.ascentMeters, maximum: metrics?.maximumAltitudeMeters)
+            ])
             Section {
                 row("Sportart", sport)
                 row("Start", activity.date?.formatted(.dateTime.day().month(.abbreviated).year().hour().minute()))
@@ -57,6 +65,7 @@ struct ActivityDetailView: View {
                 row("Ø Leistung", metrics?.averagePowerWatts.map { ActivityFormat.integer($0) + " W" })
                 row("Max. Leistung", metrics?.maximumPowerWatts.map { ActivityFormat.integer($0) + " W" })
             }
+            PowerChartSections(power: charts?.power)
             if model.healthAvailable {
                 Section {
                     if let health = activity.health {
@@ -111,6 +120,7 @@ struct ActivityDetailView: View {
         .task(id: RouteSection.loadID(activity, model: model)) {
             // Side by side the details view stays while the selection changes, so the last route is cleared.
             route = []
+            charts = nil
             routeRead = false
             // The list's stored preview shows at once; the full route then replaces it for zooming in.
             if let preview = await RouteThumbnails.shared.route(activity, library: model.library), !Task.isCancelled {
@@ -118,7 +128,8 @@ struct ActivityDetailView: View {
             }
             let full = await RouteSection.load(activity, model: model)
             guard !Task.isCancelled else { return }
-            if full.count > 1 { route = full }
+            if full.route.count > 1 { route = full.route }
+            charts = full.charts
             routeRead = true
         }
         .task(id: "\(model.libraryGeneration)-\(activity.id)-\(photosReload)") { await loadPhotos() }
