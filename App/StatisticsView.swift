@@ -221,15 +221,18 @@ struct StatisticsView: View {
     private func row(_ scope: StatsScope, title: String, symbol: String, color: Color) -> some View {
         let current = period.summary(stats.entries, categories: scope.categories)
         let previous = period.comparisonSummary(stats.entries, categories: scope.categories)
-        return LabeledContent {
+        // The change has a line of its own, so a long sport name and a large change never compete for the width.
+        return Label {
             VStack(alignment: .trailing, spacing: 2) {
-                Text(metric.formatted(current.total(metric)))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
+                LabeledContent(title) {
+                    Text(metric.formatted(current.total(metric)))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                }
                 if let previous { ChangeText(value: current.total(metric), previous: previous.total(metric), year: previous.year) }
             }
-        } label: {
-            Label { Text(title) } icon: { Image(systemName: symbol).foregroundStyle(color) }
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(color)
         }
         .animation(.default, value: current.total(metric))
         .tag(scope)
