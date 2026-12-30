@@ -36,7 +36,7 @@ struct FITgapApp: App {
                     .tag(AppTab.statistics)
             }
                 .onAppear { StartupLog.mark("first view appeared", once: true) }
-                .sheet(isPresented: $model.purchaseOffered) { PurchaseSheet(purchases: model.purchases) }
+                .sheet(isPresented: $model.purchaseOffered) { PurchaseSheet(model: model) }
                 .modifier(ReviewRequest(model: model))
                 .task { StartupLog.measure("AppModel.start") { model.start() } }
                 .onChange(of: phase) { _, value in

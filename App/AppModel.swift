@@ -815,7 +815,10 @@ final class AppModel: ObservableObject {
         return purchases.allowance.admissible(activities.filter { wanted.contains($0.key) })
     }
 
-    private var loadedCount: Int { activities.filter { $0.status == .available && $0.source != .demo }.count }
+    /// Activities known but not loaded yet, shown on the purchase page.
+    var waitingCount: Int { isDemo ? 0 : pendingKeys.count }
+
+    var loadedCount: Int { activities.filter { $0.status == .available && $0.source != .demo }.count }
 
     private var pendingKeys: Set<ActivityKey> {
         Set(activities.filter { [.pending, .failed].contains($0.status) }.map(\.key))

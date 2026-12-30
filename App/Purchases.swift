@@ -118,42 +118,153 @@ final class Purchases: ObservableObject {
 
 /// Offered when the free activities are used up, and under "Accounts".
 struct PurchaseForm: View {
+    @ObservedObject var model: AppModel
     @ObservedObject var purchases: Purchases
 
+    init(model: AppModel) { self.model = model; purchases = model.purchases }
+
     var body: some View {
+        let waiting = model.waitingCount
         Form {
             if purchases.unlocked {
                 Section { Label("Vollversion freigeschaltet", systemImage: "checkmark.seal") }
             } else {
                 Section {
-                    LabeledContent("Kostenlose Aktivitäten",
-                                   value: String(localized: "\(purchases.allowance.used) von \(FreeAllowance.limit)"))
+                    Group {
+                        if waiting > 0 { WaitingRing(loaded: model.loadedCount, waiting: waiting) } else { PurchaseTitle() }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
+                .listRowBackground(Color.clear)
                 Section {
+                    PurchaseBenefit("Unbegrenzt laden", detail: "Alle Aktivitäten statt nur \(FreeAllowance.limit)", systemImage: "infinity")
+                    PurchaseBenefit("Alles in Apple Health", detail: "Mit allen Messwerten und ohne Duplikate", systemImage: "heart.fill")
+                    PurchaseBenefit("Vollständige Statistik", detail: "Jahre, Ziele und Bestwerte aus allen Trainings", systemImage: "chart.bar.fill")
+                    PurchaseBenefit("Einmal zahlen", detail: "Kein Abo", systemImage: "checkmark.seal.fill")
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !purchases.unlocked {
+                VStack {
                     ProductView(id: Purchases.productID)
+                        .productViewStyle(PurchaseButtonStyle(waiting: waiting > 0))
                         .accessibilityIdentifier("purchase-product")
-                }
-                Section {
-                    Button("Käufe wiederherstellen", systemImage: "arrow.clockwise") { Task { await purchases.restore() } }
+                    Button("Käufe wiederherstellen") { Task { await purchases.restore() } }
+                        .buttonStyle(.borderless)
+                        .controlSize(.large)
                         .disabled(purchases.restoring)
                         .accessibilityIdentifier("purchase-restore")
                 }
+                .scenePadding(.horizontal)
+                .padding(.vertical)
+                .background(.bar)
             }
         }
         .navigationTitle("Vollversion")
+        .navigationBarTitleDisplayMode(.inline)
         .onInAppPurchaseCompletion { _, result in
             if case .success(.success(let verification)) = result { await purchases.handle(verification) }
         }
     }
 }
 
+/// How many activities the free limit still holds back.
+private struct WaitingRing: View {
+    let loaded: Int
+    let waiting: Int
+    @ScaledMetric(relativeTo: .largeTitle) private var size = 180
+
+    var body: some View {
+        VStack(spacing: 20) {
+            ZStack {
+                Circle().stroke(.quaternary, lineWidth: 16)
+                Circle().trim(from: 0, to: Double(loaded) / Double(loaded + waiting))
+                    .stroke(.tint, style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack {
+                    Text(waiting, format: .number).font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    Text("warten noch").font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: size, height: size)
+            Text("\(loaded) von \(loaded + waiting) Aktivitäten geladen")
+                .font(.title3.bold())
+                .multilineTextAlignment(.center)
+        }
+        .padding(8)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Shown instead of the ring while no activity is waiting.
+private struct PurchaseTitle: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Image("PurchaseIcon")
+                .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                .accessibilityHidden(true)
+            Text("FITgap Vollversion").font(.title.bold()).multilineTextAlignment(.center)
+        }
+    }
+}
+
+private struct PurchaseBenefit: View {
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let systemImage: String
+
+    init(_ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String) {
+        self.title = title; self.detail = detail; self.systemImage = systemImage
+    }
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading) {
+                Text(title).font(.headline)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(.tint)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One wide button with the App Store price; loading errors keep the system presentation.
+private struct PurchaseButtonStyle: ProductViewStyle {
+    let waiting: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        switch configuration.state {
+        case .success(let product):
+            Button { configuration.purchase() } label: {
+                // Resolved in the app's language; a plain key follows the locale of the App Store region here.
+                Text(verbatim: waiting ? String(localized: "Alle laden für \(product.displayPrice)")
+                                       : String(localized: "Für \(product.displayPrice) freischalten"))
+                    .fontWeight(.semibold)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity)
+        default:
+            ProductView(configuration)
+        }
+    }
+}
+
 struct PurchaseSheet: View {
-    @ObservedObject var purchases: Purchases
+    let model: AppModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            PurchaseForm(purchases: purchases)
+            PurchaseForm(model: model)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
         }
     }
@@ -161,11 +272,14 @@ struct PurchaseSheet: View {
 
 /// One row under "Accounts" with the purchase state; opens the purchase.
 struct PurchaseRow: View {
+    let model: AppModel
     @ObservedObject var purchases: Purchases
+
+    init(model: AppModel) { self.model = model; purchases = model.purchases }
 
     var body: some View {
         NavigationLink {
-            PurchaseForm(purchases: purchases)
+            PurchaseForm(model: model)
         } label: {
             LabeledContent("Vollversion", value: purchases.unlocked
                 ? String(localized: "Freigeschaltet")
